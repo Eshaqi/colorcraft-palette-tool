@@ -2,9 +2,47 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>colorcraft-react</title>
+    <title>ColorCraft Palette Tool</title>
+    <meta
+      name="description"
+      content="ColorCraft is a color tool to search, convert and save colors. HEX, RGB and HSL, contrast checks, favorites and export."
+    />
+    <meta name="author" content="Ali Reza Eshaqi" />
+    <meta name="theme-color" content="#F5F6F8" />
+    <link rel="icon" href="/favicon.png" type="image/png" />
+    <link rel="canonical" href="https://color-craft-palette.vercel.app/" />
+
+    <meta property="og:title" content="ColorCraft Palette Tool" />
+    <meta
+      property="og:description"
+      content="Search, explore and save your favorite colors easily."
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://color-craft-palette.vercel.app/" />
+    <meta
+      property="og:image"
+      content="https://color-craft-palette.vercel.app/favicon.png"
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <!-- Apply the saved or system theme before first paint to avoid a flash -->
+    <script>
+      (function () {
+        try {
+          var saved = localStorage.getItem('theme');
+          var dark = saved
+            ? saved === 'dark'
+            : window.matchMedia('(prefers-color-scheme: dark)').matches;
+          document.documentElement.setAttribute(
+            'data-theme',
+            dark ? 'dark' : 'light'
+          );
+        } catch (e) {
+          document.documentElement.setAttribute('data-theme', 'light');
+        }
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>
