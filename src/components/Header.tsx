@@ -1,0 +1,61 @@
+import { Download, Moon, Sun } from 'lucide-react';
+import type { Theme } from '../types/color';
+
+interface Props {
+  theme?: Theme;
+  onThemeChange?: (t: Theme) => void;
+  canInstall?: boolean;
+  onInstall?: () => void;
+}
+
+export function Header({ theme, canInstall, onInstall }: Props) {
+  return (
+    <header className="flex h-16 items-center justify-between md:h-[76px]">
+      <div className="flex item-center gap-3 font-display text-[22px] font-bold tracking-tight">
+        <div
+          aria-hidden
+          className="grid size-[34px] grid-cols-3 overflow-hidden rounded-[10px]"
+        >
+          <i style={{ background: '#5B3DF5' }} />
+          <i style={{ background: '#F2B51D' }} />
+          <i style={{ background: '#14B8A6' }} />
+        </div>
+        ColorCraft
+      </div>
+
+      <div className="flex items-center gap-2.5">
+        {canInstall && (
+          <button
+            onClick={onInstall}
+            className="hidden h-10 items-center gap-2 rounded-full border border-line bg-surface px-4 font-medium transition-colors hover:bg-soft md:flex"
+          >
+            <Download size={18} /> Install app
+          </button>
+        )}
+        <div
+          role="group"
+          aria-label="Theme"
+          className="flex rounded-full bg-soft p-1"
+        >
+          {(['light', 'dark'] as const).map((t) => (
+            <button
+              key={t}
+              onClick={() => alert('Clicked')}
+              aria-pressed={theme === t}
+              aria-label={`${t === 'light' ? 'Light' : 'Dark'} theme`}
+              className={`grid h-[30px] w-9 place-items-center rounded-full transition-colors ${
+                theme === t
+                  ? 'bg-surface text-ink shadow-sm'
+                  : 'text-muted hover:text-ink'
+              }`}
+            >
+              {t === 'light' ? <Sun size={18} /> : <Moon size={18} />}
+            </button>
+          ))}
+        </div>
+      </div>
+    </header>
+  );
+}
+
+export default Header;
