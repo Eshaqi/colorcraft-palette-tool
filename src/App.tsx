@@ -4,15 +4,17 @@ import { ColorStage } from './components/ColorStage';
 import type { Color } from './types/color';
 import { getContrast, isColor, normalizeColor } from './lib/color';
 import { useToast } from './hooks/useToast';
-import { CSSProperties, useCallback, useState } from 'react';
+import { type CSSProperties, useCallback, useEffect, useState } from 'react';
 import { useLocalStorage } from './hooks/useLocalStorage';
 import {
   DEFAULT_COLOR,
   FAVORITES_KEY,
   HISTORY_KEY,
+  HISTORY_SETTLE_MS,
   MAX_HISTORY,
 } from './lib/constant';
 import { FinderPanel } from './components/FinderPanel';
+import { RecentList } from './components/RecentList';
 
 /** Keeps only valid colors from storage (also repairs data from the old app). */
 const parseColorList = (raw: unknown): Color[] | null =>
@@ -50,6 +52,22 @@ function App() {
     [setHistory]
   );
 
+  // Only add to Recent once the color has stayed selected for a moment, so
+  // dragging the picker doesn't flood the list with every in-between color.
+  useEffect(() => {
+    if (!pending) return;
+    const id = setTimeout(() => {
+      addToHistory(pending);
+      setPending(null);
+    }, HISTORY_SETTLE_MS);
+    return () => clearTimeout(id);
+  }, [pending, addToHistory]);
+
+  const choose = useCallback((c: Color) => {
+    setCurrent(c);
+    setPending(c);
+  }, []);
+
   const commitNow = useCallback(() => {
     addToHistory(current);
     setPending(null);
@@ -68,11 +86,6 @@ function App() {
     setFavorites((f) => [...f, current]);
     toast('Saved to favorites', 'success');
   };
-
-  const choose = useCallback((c: Color) => {
-    setCurrent(c);
-    setPending(c);
-  }, []);
 
   const rootStyle = {
     '--cur': current.hex,
@@ -94,6 +107,17 @@ function App() {
               onSave={saveFavorite}
             />
           </div>
+
+          <RecentList
+            colors={history}
+            currentHex={current.hex}
+            onSelect={setCurrent}
+            onClear={() => {
+              setHistory([]);
+              setPending(null);
+              toast('History cleared', 'info');
+            }}
+          />
         </main>
 
         <Footer />
