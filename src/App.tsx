@@ -15,6 +15,7 @@ import {
 } from './lib/constant';
 import { FinderPanel } from './components/FinderPanel';
 import { RecentList } from './components/RecentList';
+import { FavoritesGrid } from './components/FavoritesGrid';
 
 /** Keeps only valid colors from storage (also repairs data from the old app). */
 const parseColorList = (raw: unknown): Color[] | null =>
@@ -87,6 +88,11 @@ function App() {
     toast('Saved to favorites', 'success');
   };
 
+  const removeFavorite = (c: Color) => {
+    setFavorites((f) => f.filter((x) => x.hex !== c.hex));
+    toast(`Removed ${c.hex.toUpperCase()}`, 'info');
+  };
+
   const rootStyle = {
     '--cur': current.hex,
     '--cur-ink': getContrast(current).ink,
@@ -116,6 +122,22 @@ function App() {
               setHistory([]);
               setPending(null);
               toast('History cleared', 'info');
+            }}
+          />
+
+          <FavoritesGrid
+            colors={favorites}
+            onSelect={setCurrent}
+            onRemove={removeFavorite}
+            onClearAll={() => {
+              setFavorites([]);
+              toast('All favorites removed', 'info');
+            }}
+            onExportJson={() => {
+              toast('Downloaded favorites.json', 'success');
+            }}
+            onExportCsv={() => {
+              toast('Downloaded favorites.csv', 'success');
             }}
           />
         </main>
