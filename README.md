@@ -31,6 +31,37 @@ src/
 Same localStorage keys and data shape (`color-search-history`, `color-favorites`, `theme`)
 and the same JSON / CSV export formats, so people who used the old version keep their colors.
 
-## Deploy (Vercel)
+## Deploy (GitHub Pages)
 
-Framework preset: Vite. Build command `npm run build`, output directory `dist`.
+The site is deployed automatically by GitHub Actions every time code is pushed to `master`
+(see `.github/workflows/deploy.yml`).
+
+**One-time setup**
+
+1. Push the project to GitHub.
+2. Go to **Settings → Pages → Build and deployment → Source** and choose **GitHub Actions**.
+3. Push or merge to `master`. The workflow runs tests, builds the app and publishes it.
+
+**Where it lives**
+
+```
+https://eshaqi.github.io/colorcraft-palette-tool/
+```
+
+The workflow reads the repository name and passes it to the build as `BASE_PATH`,
+so renaming the repo needs no code change.
+
+**Test the Pages build locally**
+
+```bash
+# macOS / Linux / Git Bash
+BASE_PATH=/<repo-name>/ npm run build && npm run preview
+
+# Windows PowerShell
+$env:BASE_PATH="/<repo-name>/"; npm run build; npm run preview
+```
+
+Open the URL that `preview` prints. It will include `/<repo-name>/`.
+Clear the variable afterwards (`Remove-Item Env:BASE_PATH` in PowerShell), otherwise `npm run dev` will use the wrong path.
+
+Node version: see `.nvmrc`.
