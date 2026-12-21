@@ -2,19 +2,19 @@ import { Download, Moon, Sun } from 'lucide-react';
 import type { Theme } from '../types/color';
 
 interface Props {
-  theme?: Theme;
-  onThemeChange?: (t: Theme) => void;
-  canInstall?: boolean;
-  onInstall?: () => void;
+  theme: Theme;
+  onThemeChange: (t: Theme) => void;
+  canInstall: boolean;
+  onInstall: () => void;
 }
 
-export function Header({ theme, canInstall, onInstall }: Props) {
+export function Header({ theme, onThemeChange, canInstall, onInstall }: Props) {
   return (
-    <header className="flex h-16 items-center justify-between md:h-[76px]">
+    <header className="flex h-16 items-center justify-between md:h-19">
       <div className="flex item-center gap-3 font-display text-[22px] font-bold tracking-tight">
         <div
           aria-hidden
-          className="grid size-[34px] grid-cols-3 overflow-hidden rounded-[10px]"
+          className="grid size-8.5 grid-cols-3 overflow-hidden rounded-[10px]"
         >
           <i style={{ background: '#5B3DF5' }} />
           <i style={{ background: '#F2B51D' }} />
@@ -40,10 +40,10 @@ export function Header({ theme, canInstall, onInstall }: Props) {
           {(['light', 'dark'] as const).map((t) => (
             <button
               key={t}
-              onClick={() => alert('Clicked')}
+              onClick={() => onThemeChange(t)}
               aria-pressed={theme === t}
               aria-label={`${t === 'light' ? 'Light' : 'Dark'} theme`}
-              className={`grid h-[30px] w-9 place-items-center rounded-full transition-colors ${
+              className={`grid h-7.5 w-9 place-items-center rounded-full transition-colors ${
                 theme === t
                   ? 'bg-surface text-ink shadow-sm'
                   : 'text-muted hover:text-ink'

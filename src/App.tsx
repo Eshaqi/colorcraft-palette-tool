@@ -12,10 +12,13 @@ import {
   HISTORY_KEY,
   HISTORY_SETTLE_MS,
   MAX_HISTORY,
-} from './lib/constant';
+} from './lib/constants';
 import { FinderPanel } from './components/FinderPanel';
 import { RecentList } from './components/RecentList';
 import { FavoritesGrid } from './components/FavoritesGrid';
+import { downloadJson, downloadCsv } from './lib/export';
+import { useTheme } from './hooks/useTheme';
+import { useInstallPrompt } from './hooks/useInstallPrompt';
 
 /** Keeps only valid colors from storage (also repairs data from the old app). */
 const parseColorList = (raw: unknown): Color[] | null =>
@@ -23,8 +26,8 @@ const parseColorList = (raw: unknown): Color[] | null =>
 
 function App() {
   const toast = useToast();
-  // const { theme, setTheme } = useTheme();
-  // const { canInstall, install } = useInstallPrompt();
+  const { theme, setTheme } = useTheme();
+  const { canInstall, install } = useInstallPrompt();
 
   const [history, setHistory] = useLocalStorage<Color[]>(
     HISTORY_KEY,
@@ -100,8 +103,13 @@ function App() {
 
   return (
     <div style={rootStyle} className="min-h-screen">
-      <div className="mx-auto max-w-[1240px] px-[18px] md:px-8">
-        <Header />
+      <div className="mx-auto max-w-310 px-4.5 md:px-8">
+        <Header
+          theme={theme}
+          onThemeChange={setTheme}
+          canInstall={canInstall}
+          onInstall={install}
+        />
         <main>
           <div className="mt-2 grid gap-4 md:gap-6 lg:grid-cols-[7fr_5fr]">
             <ColorStage color={current} onSelectShade={choose} />
@@ -134,9 +142,11 @@ function App() {
               toast('All favorites removed', 'info');
             }}
             onExportJson={() => {
+              downloadJson(favorites);
               toast('Downloaded favorites.json', 'success');
             }}
             onExportCsv={() => {
+              downloadCsv(favorites);
               toast('Downloaded favorites.csv', 'success');
             }}
           />

@@ -5,7 +5,7 @@ import {
   useRef,
   useState,
 } from 'react';
-import { ToastContext, type ToastKind } from './ToastContext.tsx';
+import { ToastContext, type ToastKind } from './ToastContext';
 
 interface ToastState {
   id: number;
