@@ -9,6 +9,13 @@ updates:
     open-pull-requests-limit: 5
     cooldown:
       default-days: 7
+    #start of ignore block
+    ignore:
+      # typescript-eslint supports TypeScript <6.1 only. Remove this rule once
+      # its peer range includes 7 (check: npm view typescript-eslint peerDependencies).
+      - dependency-name: typescript
+      - update-types: ['version-update:semver-major']
+    #End of ignore block
     groups:
       npm-minor-patch:
         update-types:
