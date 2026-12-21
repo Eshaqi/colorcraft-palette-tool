@@ -4,7 +4,7 @@ import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 import { VitePWA } from 'vite-plugin-pwa';
 
-const base = process.env.BASE_URL || '/';
+const base = process.env.BASE_PATH || '/';
 
 export default defineConfig({
   base,
