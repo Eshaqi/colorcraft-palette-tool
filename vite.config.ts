@@ -23,7 +23,6 @@ export default defineConfig({
         short_name: 'ColorCraft',
         description:
           'Search, convert and save colors. HEX, RGB and HSL with contrast checks.',
-        start_url: '/',
         display: 'standalone',
         background_color: '#F5F6F8',
         theme_color: '#F5F6F8',
@@ -39,5 +38,5 @@ export default defineConfig({
       },
     }),
   ],
-  test: { environment: 'node' },
+  test: { environment: 'node', include: ['src/**/*.test.ts'] },
 });
