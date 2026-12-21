@@ -1,5 +1,5 @@
 {
-  "name": "colorcraft",
+  "name": "colorcraft-palette-tool",
   "private": true,
   "version": "2.0.0",
   "type": "module",
@@ -7,7 +7,9 @@
     "dev": "vite",
     "build": "tsc -b && vite build",
     "lint": "eslint .",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "test": "vitest run",
+    "typecheck": "tsc -b --noEmit"
   },
   "dependencies": {
     "@fontsource-variable/bricolage-grotesque": "^5.3.2",
