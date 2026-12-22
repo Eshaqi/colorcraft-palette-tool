@@ -19,6 +19,10 @@ import { FavoritesGrid } from './components/FavoritesGrid';
 import { downloadJson, downloadCsv } from './lib/export';
 import { useTheme } from './hooks/useTheme';
 import { useInstallPrompt } from './hooks/useInstallPrompt';
+import { useHashRoute } from './hooks/useHashRoute';
+import { usePalletes } from './hooks/usePalettes';
+import { Tabs } from './components/Tab';
+import { PalettePage } from './pages/PalettesPage';
 
 /** Keeps only valid colors from storage (also repairs data from the old app). */
 const parseColorList = (raw: unknown): Color[] | null =>
@@ -28,6 +32,9 @@ function App() {
   const toast = useToast();
   const { theme, setTheme } = useTheme();
   const { canInstall, install } = useInstallPrompt();
+
+  const route = useHashRoute();
+  const { palettes } = usePalletes();
 
   const [history, setHistory] = useLocalStorage<Color[]>(
     HISTORY_KEY,
@@ -109,47 +116,55 @@ function App() {
           onThemeChange={setTheme}
           canInstall={canInstall}
           onInstall={install}
-        />
+        >
+          <Tabs active={route} />
+        </Header>
         <main>
-          <div className="mt-2 grid gap-4 md:gap-6 lg:grid-cols-[7fr_5fr]">
-            <ColorStage color={current} onSelectShade={choose} />
-            <FinderPanel
-              color={current}
-              isFavorite={isFavorite}
-              onChange={choose}
-              onCommit={commitNow}
-              onSave={saveFavorite}
-            />
-          </div>
+          {route === 'explore' ? (
+            <>
+              <div className="mt-2 grid gap-4 md:gap-6 lg:grid-cols-[7fr_5fr]">
+                <ColorStage color={current} onSelectShade={choose} />
+                <FinderPanel
+                  color={current}
+                  isFavorite={isFavorite}
+                  onChange={choose}
+                  onCommit={commitNow}
+                  onSave={saveFavorite}
+                />
+              </div>
 
-          <RecentList
-            colors={history}
-            currentHex={current.hex}
-            onSelect={setCurrent}
-            onClear={() => {
-              setHistory([]);
-              setPending(null);
-              toast('History cleared', 'info');
-            }}
-          />
+              <RecentList
+                colors={history}
+                currentHex={current.hex}
+                onSelect={setCurrent}
+                onClear={() => {
+                  setHistory([]);
+                  setPending(null);
+                  toast('History cleared', 'info');
+                }}
+              />
 
-          <FavoritesGrid
-            colors={favorites}
-            onSelect={setCurrent}
-            onRemove={removeFavorite}
-            onClearAll={() => {
-              setFavorites([]);
-              toast('All favorites removed', 'info');
-            }}
-            onExportJson={() => {
-              downloadJson(favorites);
-              toast('Downloaded favorites.json', 'success');
-            }}
-            onExportCsv={() => {
-              downloadCsv(favorites);
-              toast('Downloaded favorites.csv', 'success');
-            }}
-          />
+              <FavoritesGrid
+                colors={favorites}
+                onSelect={setCurrent}
+                onRemove={removeFavorite}
+                onClearAll={() => {
+                  setFavorites([]);
+                  toast('All favorites removed', 'info');
+                }}
+                onExportJson={() => {
+                  downloadJson(favorites);
+                  toast('Downloaded favorites.json', 'success');
+                }}
+                onExportCsv={() => {
+                  downloadCsv(favorites);
+                  toast('Downloaded favorites.csv', 'success');
+                }}
+              />
+            </>
+          ) : (
+            <PalettePage palettes={palettes} />
+          )}
         </main>
 
         <Footer />
