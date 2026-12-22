@@ -116,3 +116,55 @@ test.describe('core flows', () => {
     ]);
   });
 });
+
+test.describe('navigation', () => {
+  test('switches tabs, works with Back, and survives a reload', async ({
+    page,
+  }) => {
+    await page.goto('./');
+    const explore = page.getByRole('link', { name: 'Explore' });
+    const palettes = page.getByRole('link', { name: 'Palettes' });
+    const exploreHeading = page.getByRole('heading', { name: 'Find a color' });
+    const palettesHeading = page.getByRole('heading', { name: 'Palettes' });
+
+    await expect(explore).toHaveAttribute('aria-current', 'page');
+    await expect(exploreHeading).toBeVisible();
+
+    await palettes.click();
+    await expect(page).toHaveURL(/#\/palettes$/);
+    await expect(palettes).toHaveAttribute('aria-current', 'page');
+    await expect(palettesHeading).toBeVisible();
+    await expect(exploreHeading).toBeHidden();
+
+    await page.reload();
+    await expect(palettesHeading).toBeVisible();
+
+    await page.goBack();
+    await expect(exploreHeading).toBeVisible();
+  });
+
+  test('shows saved palettes and ignores broken entries', async ({ page }) => {
+    await page.addInitScript(() => {
+      localStorage.setItem(
+        'color-palettes',
+        JSON.stringify([
+          {
+            id: 'a',
+            name: 'Brand',
+            createdAt: 1,
+            colors: [
+              { hex: '#5b3df5', r: 91, g: 61, b: 245 },
+              { hex: '#14b8a6', r: 20, g: 184, b: 166 },
+            ],
+          },
+          { nope: true },
+        ])
+      );
+    });
+
+    await page.goto('./#/palettes');
+    await expect(page.getByText('Brand')).toBeVisible();
+    await expect(page.getByText('2 colors')).toBeVisible();
+    await expect(page.getByText('No saved palettes yet')).toBeHidden();
+  });
+});
