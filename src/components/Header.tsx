@@ -1,17 +1,25 @@
 import { Download, Moon, Sun } from 'lucide-react';
 import type { Theme } from '../types/color';
+import { ReactNode } from 'react';
 
 interface Props {
   theme: Theme;
   onThemeChange: (t: Theme) => void;
   canInstall: boolean;
   onInstall: () => void;
+  children?: ReactNode;
 }
 
-export function Header({ theme, onThemeChange, canInstall, onInstall }: Props) {
+export function Header({
+  theme,
+  onThemeChange,
+  canInstall,
+  onInstall,
+  children,
+}: Props) {
   return (
     <header className="flex h-16 items-center justify-between md:h-19">
-      <div className="flex item-center gap-3 font-display text-[22px] font-bold tracking-tight">
+      <div className="flex items-center gap-3 font-display text-[22px] font-bold tracking-tight">
         <div
           aria-hidden
           className="grid size-8.5 grid-cols-3 overflow-hidden rounded-[10px]"
@@ -22,6 +30,12 @@ export function Header({ theme, onThemeChange, canInstall, onInstall }: Props) {
         </div>
         ColorCraft
       </div>
+
+      {children && (
+        <div className="order-last flex w-full justify-center md:order-none md:w-auto">
+          {children}
+        </div>
+      )}
 
       <div className="flex items-center gap-2.5">
         {canInstall && (
