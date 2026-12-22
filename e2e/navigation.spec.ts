@@ -8,7 +8,10 @@ test.describe('navigation', () => {
     const explore = page.getByRole('link', { name: 'Explore' });
     const palettes = page.getByRole('link', { name: 'Palettes' });
     const exploreHeading = page.getByRole('heading', { name: 'Find a color' });
-    const palettesHeading = page.getByRole('heading', { name: 'Palettes' });
+    const palettesHeading = page.getByRole('heading', {
+      name: 'Palettes',
+      exact: true,
+    });
 
     await expect(explore).toHaveAttribute('aria-current', 'page');
     await expect(exploreHeading).toBeVisible();
