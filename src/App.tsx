@@ -20,11 +20,13 @@ import { downloadJson, downloadCsv } from './lib/export';
 import { useTheme } from './hooks/useTheme';
 import { useInstallPrompt } from './hooks/useInstallPrompt';
 import { useHashRoute } from './hooks/useHashRoute';
-import { usePalletes } from './hooks/usePalettes';
+import { usePalettes } from './hooks/usePalettes';
 import { Tabs } from './components/Tab';
-import { PalettePage } from './pages/PalettesPage';
+import { PalettesPage } from './pages/PalettesPage';
+import { HarmonySection } from './components/HarmonySection';
+import { navigateTo } from './lib/route';
 
-/** Keeps only valid colors from storage (also repairs data from the old app). */
+/** Keeps only valid colors from storage  */
 const parseColorList = (raw: unknown): Color[] | null =>
   Array.isArray(raw) ? raw.filter(isColor).map(normalizeColor) : null;
 
@@ -34,7 +36,7 @@ function App() {
   const { canInstall, install } = useInstallPrompt();
 
   const route = useHashRoute();
-  const { palettes } = usePalletes();
+  const { palettes, addPalette, removePalette } = usePalettes();
 
   const [history, setHistory] = useLocalStorage<Color[]>(
     HISTORY_KEY,
@@ -103,6 +105,12 @@ function App() {
     toast(`Removed ${c.hex.toUpperCase()}`, 'info');
   };
 
+  const saveHarmonyAsPalette = (name: string, colors: Color[]) => {
+    addPalette(name, colors);
+    toast(`Saved "${name}" to Palettes`, 'success');
+    navigateTo('palettes');
+  };
+
   const rootStyle = {
     '--cur': current.hex,
     '--cur-ink': getContrast(current).ink,
@@ -132,6 +140,11 @@ function App() {
                   onSave={saveFavorite}
                 />
               </div>
+
+              <HarmonySection
+                color={current}
+                onUseAsPalette={saveHarmonyAsPalette}
+              />
 
               <RecentList
                 colors={history}
@@ -163,7 +176,7 @@ function App() {
               />
             </>
           ) : (
-            <PalettePage palettes={palettes} />
+            <PalettesPage palettes={palettes} onRemove={removePalette} />
           )}
         </main>
 

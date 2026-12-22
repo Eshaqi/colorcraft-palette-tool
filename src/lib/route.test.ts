@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { parseRoute } from './route';
+import { parseRoute, ROUTE_HREF, type RouteName } from './route';
 
 describe('parseRoute', () => {
   it('shows Explore for empty and root hashes', () => {
@@ -18,5 +18,13 @@ describe('parseRoute', () => {
   it('falls back to Explore for anything unknown', () => {
     expect(parseRoute('#/nope')).toBe('explore');
     expect(parseRoute('#/palettesX')).toBe('explore');
+  });
+});
+
+describe('ROUTE_HREF', () => {
+  it('links that parseRoute understands, for every route', () => {
+    for (const route of Object.keys(ROUTE_HREF) as RouteName[]) {
+      expect(parseRoute(ROUTE_HREF[route])).toBe(route);
+    }
   });
 });

@@ -1,11 +1,17 @@
+import { Trash2 } from 'lucide-react';
 import type { Palette } from '../types/palette';
 
-export function PalettePage({ palettes }: { palettes: Palette[] }) {
+interface Props {
+  palettes: Palette[];
+  onRemove: (id: string) => void;
+}
+
+export function PalettesPage({ palettes, onRemove }: Props) {
   return (
-    <section className="mt-2" aria-labelledby="palettes-title">
+    <section aria-labelledby="palettes-title" className="mt-2">
       <h2
         id="palettes-title"
-        className="font-display tex-3xl font-bold tracking-tight"
+        className="font-display text-3xl font-bold tracking-tight"
       >
         Palettes
       </h2>
@@ -24,7 +30,7 @@ export function PalettePage({ palettes }: { palettes: Palette[] }) {
           {palettes.map((palette) => (
             <li
               key={palette.id}
-              className="rounded-[18px] border border-line bg-surface p-2 pb-3.5"
+              className="group relative rounded-[18px] border border-line bg-surface p-2 pb-3.5"
             >
               <div className="flex h-24 overflow-hidden rounded-xl">
                 {palette.colors.map((c, i) => (
@@ -41,6 +47,13 @@ export function PalettePage({ palettes }: { palettes: Palette[] }) {
               <p className="mx-2 text-[12.5px] text-muted">
                 {palette.colors.length} colors
               </p>
+              <button
+                onClick={() => onRemove(palette.id)}
+                aria-label={`Delete ${palette.name}`}
+                className="absolute top-3.5 right-3.5 grid size-7.5 place-items-center rounded-[9px] bg-white/90 text-[#222] opacity-0 transition-opacity group-hover:opacity-100 focus-visible:opacity-100 pointer-coarse:opacity-100"
+              >
+                <Trash2 size={15} />
+              </button>
             </li>
           ))}
         </ul>

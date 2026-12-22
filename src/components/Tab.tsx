@@ -1,18 +1,18 @@
-import type { RouteName } from '../lib/route';
+import { ROUTE_HREF, type RouteName } from '../lib/route';
 
-const TABS: { route: RouteName; label: string; href: string }[] = [
-  { route: 'explore', label: 'Explore', href: '#/' },
-  { route: 'palettes', label: 'Palettes', href: '#/palettes' },
+const TABS: { route: RouteName; label: string }[] = [
+  { route: 'explore', label: 'Explore' },
+  { route: 'palettes', label: 'Palettes' },
 ];
 
 export function Tabs({ active }: { active: RouteName }) {
   return (
-    <nav className="w-full md:w-auto" aria-label="Main">
+    <nav aria-label="Main" className="w-full md:w-auto">
       <ul className="flex rounded-full bg-soft p-1">
         {TABS.map((tab) => (
-          <li className="flex-1" key={tab.route}>
+          <li key={tab.route} className="flex-1">
             <a
-              href={tab.href}
+              href={ROUTE_HREF[tab.route]}
               aria-current={active === tab.route ? 'page' : undefined}
               className={`flex h-7.5 items-center justify-center rounded-full px-5 text-sm font-medium transition-colors ${
                 active === tab.route
