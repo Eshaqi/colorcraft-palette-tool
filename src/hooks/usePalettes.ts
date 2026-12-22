@@ -5,7 +5,7 @@ import { Palette } from '../types/palette';
 import { useLocalStorage } from './useLocalStorage';
 import { Color } from '../types/color';
 
-export function usePalletes() {
+export function usePalettes() {
   const [palettes, setPalettes] = useLocalStorage<Palette[]>(
     PALETTES_KEY,
     [],
@@ -21,5 +21,10 @@ export function usePalletes() {
     [setPalettes]
   );
 
-  return { palettes, addPalette };
+  const removePalette = useCallback(
+    (id: string) => setPalettes((list) => list.filter((p) => p.id !== id)),
+    [setPalettes]
+  );
+
+  return { palettes, addPalette, removePalette };
 }
