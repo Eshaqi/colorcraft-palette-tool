@@ -1,6 +1,6 @@
 import type { Color, WcagLevel } from '../types/color';
 
-const clamp = (n: number, min: number, max: number) =>
+export const clamp = (n: number, min: number, max: number) =>
   Math.min(max, Math.max(min, n));
 
 const toHexPart = (n: number) =>

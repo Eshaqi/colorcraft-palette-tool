@@ -25,6 +25,7 @@ import { Tabs } from './components/Tab';
 import { PalettesPage } from './pages/PalettesPage';
 import { HarmonySection } from './components/HarmonySection';
 import { navigateTo } from './lib/route';
+import { usePaletteEditor } from './hooks/usePaletteEditor';
 
 /** Keeps only valid colors from storage  */
 const parseColorList = (raw: unknown): Color[] | null =>
@@ -37,6 +38,8 @@ function App() {
 
   const route = useHashRoute();
   const { palettes, addPalette, removePalette } = usePalettes();
+
+  const editor = usePaletteEditor();
 
   const [history, setHistory] = useLocalStorage<Color[]>(
     HISTORY_KEY,
@@ -105,10 +108,15 @@ function App() {
     toast(`Removed ${c.hex.toUpperCase()}`, 'info');
   };
 
-  const saveHarmonyAsPalette = (name: string, colors: Color[]) => {
-    addPalette(name, colors);
-    toast(`Saved "${name}" to Palettes`, 'success');
+  const openHarmonyInEditor = (name: string, colors: Color[]) => {
+    editor.load(colors);
+    toast(`Opened "${name}" in the editor`, 'success');
     navigateTo('palettes');
+  };
+
+  const savePalette = (colors: Color[]) => {
+    const palette = addPalette(`Palette ${palettes.length + 1}`, colors);
+    toast(`Saved "${palette.name}"`, 'success');
   };
 
   const rootStyle = {
@@ -143,7 +151,7 @@ function App() {
 
               <HarmonySection
                 color={current}
-                onUseAsPalette={saveHarmonyAsPalette}
+                onUseAsPalette={openHarmonyInEditor}
               />
 
               <RecentList
@@ -176,7 +184,13 @@ function App() {
               />
             </>
           ) : (
-            <PalettesPage palettes={palettes} onRemove={removePalette} />
+            <PalettesPage
+              editor={editor}
+              currentColor={current}
+              palettes={palettes}
+              onSave={savePalette}
+              onRemove={removePalette}
+            />
           )}
         </main>
 

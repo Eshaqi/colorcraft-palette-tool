@@ -1,8 +1,8 @@
 import { expect, test } from '@playwright/test';
-import { searchLabel } from './helpers';
+import { readPaletteHexes, searchLabel } from './helpers';
 
 test.describe('harmonies', () => {
-  test('shows a harmony and saves it as a palette', async ({ page }) => {
+  test('opens a harmony in the editor, then saves it', async ({ page }) => {
     await page.goto('./');
     await page.getByLabel(searchLabel).fill('#ff0000');
 
@@ -19,15 +19,31 @@ test.describe('harmonies', () => {
 
     await page.getByRole('button', { name: 'Use as palette' }).click();
     await expect(page).toHaveURL(/#\/palettes$/);
-    await expect(
-      page.getByText('Triadic of #FF0000', { exact: true })
-    ).toBeVisible();
+    expect(await readPaletteHexes(page)).toEqual([
+      '#FF0000',
+      '#00FF00',
+      '#0000FF',
+    ]);
+
+    await page.getByRole('button', { name: 'Save palette' }).click();
+    await expect(page.getByText('Palette 1', { exact: true })).toBeVisible();
     await expect(page.getByText('3 colors')).toBeVisible();
 
-    await page
-      .getByRole('button', { name: 'Delete Triadic of #FF0000' })
-      .click();
+    await page.getByRole('button', { name: 'Delete Palette 1' }).click();
     await expect(page.getByText('No saved palettes yet')).toBeVisible();
+  });
+
+  test('can undo opening a harmony in the editor', async ({ page }) => {
+    await page.goto('./#/palettes');
+    const original = await readPaletteHexes(page);
+
+    await page.getByRole('link', { name: 'Explore' }).click();
+    await page.getByLabel(searchLabel).fill('#ff0000');
+    await page.getByRole('button', { name: 'Use as palette' }).click();
+    expect(await readPaletteHexes(page)).toHaveLength(2);
+
+    await page.getByRole('button', { name: 'Undo' }).click();
+    expect(await readPaletteHexes(page)).toEqual(original);
   });
 
   test('explains when a gray has no harmony', async ({ page }) => {

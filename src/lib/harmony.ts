@@ -66,6 +66,9 @@ const HUE_OFFSETS: Record<Exclude<HarmonyId, 'monochromatic'>, number[]> = {
   tetradic: [0, 60, 180, 240],
 };
 
+/** The hue-based schemes as plain lists, for code that wants a random one. */
+export const HUE_SCHEMES: number[][] = Object.values(HUE_OFFSETS);
+
 /** Lightness levels (in percent) for the monochromatic harmony, light to dark. */
 const LIGHTNESS_LADDER = [85, 68, 50, 32, 15];
 
