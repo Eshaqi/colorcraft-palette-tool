@@ -10,3 +10,5 @@ export const MAX_HISTORY = 10;
 export const HISTORY_SETTLE_MS = 1000;
 
 export const DEFAULT_COLOR: Color = { hex: '#5b3df5', r: 91, g: 61, b: 245 };
+
+export const PALETTES_KEY = 'color-palettes';
