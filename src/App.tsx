@@ -26,6 +26,8 @@ import { PalettesPage } from './pages/PalettesPage';
 import { HarmonySection } from './components/HarmonySection';
 import { usePaletteEditor } from './hooks/usePaletteEditor';
 import { usePaletteActions } from './hooks/usePaletteActions';
+import { tabOf } from './lib/route';
+import { SharedPalettePage } from './pages/SharedPalettePage';
 
 /** Keeps only valid colors from storage  */
 const parseColorList = (raw: unknown): Color[] | null =>
@@ -122,7 +124,7 @@ function App() {
           canInstall={canInstall}
           onInstall={install}
         >
-          <Tabs active={route} />
+          <Tabs active={tabOf(route)} />
         </Header>
         <main>
           {route === 'explore' ? (
@@ -174,13 +176,15 @@ function App() {
                 }}
               />
             </>
-          ) : (
+          ) : route === 'palettes' ? (
             <PalettesPage
               editor={editor}
               actions={actions}
               currentColor={current}
               palettes={library.palettes}
             />
+          ) : (
+            <SharedPalettePage actions={actions} />
           )}
         </main>
 

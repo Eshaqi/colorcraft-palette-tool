@@ -9,7 +9,11 @@ function subscribe(onChange: () => void) {
 
 const getSnapshot = () => window.location.hash;
 
+/** The raw hash, like "#/palettes". Re-renders when it changes. */
+export function useHash(): string {
+  return useSyncExternalStore(subscribe, getSnapshot);
+}
+
 export function useHashRoute(): RouteName {
-  const hash = useSyncExternalStore(subscribe, getSnapshot);
-  return parseRoute(hash);
+  return parseRoute(useHash());
 }

@@ -1,11 +1,11 @@
-import { ROUTE_HREF, type RouteName } from '../lib/route';
+import { ROUTE_HREF, type TabRoute } from '../lib/route';
 
-const TABS: { route: RouteName; label: string }[] = [
+const TABS: { route: TabRoute; label: string }[] = [
   { route: 'explore', label: 'Explore' },
   { route: 'palettes', label: 'Palettes' },
 ];
 
-export function Tabs({ active }: { active: RouteName }) {
+export function Tabs({ active }: { active: TabRoute }) {
   return (
     <nav aria-label="Main" className="w-full md:w-auto">
       <ul className="flex rounded-full bg-soft p-1">
