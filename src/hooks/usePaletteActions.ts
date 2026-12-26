@@ -11,6 +11,8 @@ import { navigateTo } from '../lib/route';
 import type { PaletteEditorState } from './usePaletteEditor';
 import type { PaletteLibrary } from './usePalettes';
 import { useToast } from './useToast';
+import { buildShareUrl, type SharedPalette } from '../lib/share';
+import { useClipboard } from './useClipboard';
 
 /**
  * Everything you can do with palettes, in one place: it connects the saved
@@ -21,6 +23,7 @@ export function usePaletteActions(
   library: PaletteLibrary
 ) {
   const toast = useToast();
+  const { copy } = useClipboard();
   const { palettes } = library;
 
   const names = palettes.map((p) => p.name);
@@ -84,6 +87,38 @@ export function usePaletteActions(
     toast(`Deleted "${palette.name}"`, 'info');
   };
 
+  const copyColor = async (color: Color) => {
+    const ok = await copy(color.hex, formatHex(color));
+    toast(
+      ok ? `${formatHex(color)} copied` : "Couldn't copy that color",
+      ok ? 'success' : 'error'
+    );
+  };
+
+  /**Copies a link that opens this palette for anyone */
+  const share = async (name: string, colors: Color[]) => {
+    const url = buildShareUrl(window.location.href, name, colors);
+    const ok = await copy('share-link', url);
+    toast(
+      ok ? 'Link copied' : "Couldn't copy the link",
+      ok ? 'success' : 'error'
+    );
+  };
+
+  /**Keeps a palette that came from a link */
+  const saveShared = (shared: SharedPalette) => {
+    const name = chooseNewName(shared.name, names);
+    const palette = library.addPalette(name, shared.colors);
+    toast(`Saved "${palette.name}"`, 'success');
+    navigateTo('palettes');
+  };
+
+  const openShared = (shared: SharedPalette) => {
+    editor.load(shared.colors, { name: shared.name });
+    toast(`Open "${shared.name}" in the editor`, 'success');
+    navigateTo('palettes');
+  };
+
   /** Add a color (for example a favorite) to the editor or to a saved palette. */
   const addColor = (color: Color, target: string) => {
     const hex = formatHex(color);
@@ -116,6 +151,10 @@ export function usePaletteActions(
     duplicate,
     remove,
     addColor,
+    copyColor,
+    share,
+    saveShared,
+    openShared,
   };
 }
 

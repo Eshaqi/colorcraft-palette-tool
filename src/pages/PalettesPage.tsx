@@ -36,6 +36,7 @@ export function PalettesPage({
         onSave={actions.save}
         onSaveAsNew={actions.saveAsNew}
         onStartNew={editor.startNew}
+        onShare={() => actions.share(editor.name, editor.colors)}
       />
 
       <section className="mt-11" aria-labelledby="saved-title">
@@ -70,6 +71,7 @@ export function PalettesPage({
                 onRename={(name) => actions.rename(palette.id, name)}
                 onDuplicate={() => actions.duplicate(palette.id)}
                 onDelete={() => actions.remove(palette.id)}
+                onShare={() => actions.share(palette.name, palette.colors)}
               />
             ))}
           </ul>

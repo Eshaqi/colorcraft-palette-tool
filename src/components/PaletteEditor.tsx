@@ -3,6 +3,7 @@ import {
   ArrowLeft,
   ArrowRight,
   Copy,
+  Link2,
   Lock,
   Plus,
   Redo2,
@@ -33,6 +34,7 @@ interface Props {
   onSave: () => void;
   onSaveAsNew: () => void;
   onStartNew: () => void;
+  onShare: () => void;
 }
 
 const iconButton =
@@ -49,6 +51,7 @@ export function PaletteEditor({
   onSave,
   onSaveAsNew,
   onStartNew,
+  onShare,
 }: Props) {
   const toast = useToast();
   const { copy } = useClipboard();
@@ -126,6 +129,9 @@ export function PaletteEditor({
             className={`${toolbarButton} px-3`}
           >
             <Redo2 size={18} />
+          </button>
+          <button onClick={onShare} className="toolbarButton">
+            <Link2 size={18} /> Copy link
           </button>
         </div>
       </div>

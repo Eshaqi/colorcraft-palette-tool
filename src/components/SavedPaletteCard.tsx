@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { CopyPlus, Pencil, SquarePen, Trash2 } from 'lucide-react';
+import { CopyPlus, Pencil, SquarePen, Trash2, Link2 } from 'lucide-react';
 import type { Palette } from '../types/palette';
 import { MAX_PALETTE_NAME } from '../lib/palette';
 
@@ -11,6 +11,7 @@ interface Props {
   onRename: (name: string) => void;
   onDuplicate: () => void;
   onDelete: () => void;
+  onShare: () => void;
 }
 
 const iconButton =
@@ -64,6 +65,7 @@ export function SavedPaletteCard({
   onRename,
   onDuplicate,
   onDelete,
+  onShare,
 }: Props) {
   const [renaming, setRenaming] = useState(false);
 
@@ -122,6 +124,14 @@ export function SavedPaletteCard({
           className={iconButton}
         >
           <CopyPlus size={16} />
+        </button>
+        <button
+          onClick={onShare}
+          aria-label={`Copy link to ${palette.name}`}
+          title="Copy link"
+          className="iconButton"
+        >
+          <Link2 size={16} />
         </button>
         <button
           onClick={onDelete}
