@@ -1,23 +1,22 @@
-import { Trash2 } from 'lucide-react';
 import type { Color } from '../types/color';
 import type { Palette } from '../types/palette';
 import type { PaletteEditorState } from '../hooks/usePaletteEditor';
+import type { PaletteActions } from '../hooks/usePaletteActions';
 import { PaletteEditor } from '../components/PaletteEditor';
+import { SavedPaletteCard } from '../components/SavedPaletteCard';
 
 interface Props {
   editor: PaletteEditorState;
+  actions: PaletteActions;
   currentColor: Color;
   palettes: Palette[];
-  onSave: (colors: Color[]) => void;
-  onRemove: (id: string) => void;
 }
 
 export function PalettesPage({
   editor,
+  actions,
   currentColor,
   palettes,
-  onSave,
-  onRemove,
 }: Props) {
   return (
     <section aria-labelledby="palettes-title" className="mt-2">
@@ -32,7 +31,11 @@ export function PalettesPage({
       <PaletteEditor
         editor={editor}
         currentColor={currentColor}
-        onSave={onSave}
+        editingPalette={actions.editingPalette}
+        defaultName={actions.defaultName}
+        onSave={actions.save}
+        onSaveAsNew={actions.saveAsNew}
+        onStartNew={editor.startNew}
       />
 
       <section className="mt-11" aria-labelledby="saved-title">
@@ -41,6 +44,11 @@ export function PalettesPage({
           className="mb-4 font-display text-xl font-semibold tracking-tight md:text-2xl"
         >
           Saved palettes
+          {palettes.length > 0 && (
+            <em className="ml-2 text-lg font-medium not-italic text-muted">
+              {palettes.length}
+            </em>
+          )}
         </h3>
 
         {palettes.length === 0 ? (
@@ -54,33 +62,15 @@ export function PalettesPage({
         ) : (
           <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {palettes.map((palette) => (
-              <li
+              <SavedPaletteCard
                 key={palette.id}
-                className="group relative rounded-[18px] border border-line bg-surface p-2 pb-3.5"
-              >
-                <div className="flex h-24 overflow-hidden rounded-xl">
-                  {palette.colors.map((c, i) => (
-                    <span
-                      key={`${c.hex}-${i}`}
-                      className="flex-1"
-                      style={{ background: c.hex }}
-                    />
-                  ))}
-                </div>
-                <p className="mx-2 mt-3 font-display text-[17px] font-semibold tracking-tight">
-                  {palette.name}
-                </p>
-                <p className="mx-2 text-[12.5px] text-muted">
-                  {palette.colors.length} colors
-                </p>
-                <button
-                  onClick={() => onRemove(palette.id)}
-                  aria-label={`Delete ${palette.name}`}
-                  className="absolute top-3.5 right-3.5 grid size-7.5 place-items-center rounded-[9px] bg-white/90 text-[#222] opacity-0 transition-opacity group-hover:opacity-100 focus-visible:opacity-100 pointer-coarse:opacity-100"
-                >
-                  <Trash2 size={15} />
-                </button>
-              </li>
+                palette={palette}
+                isOpen={palette.id === actions.editingPalette?.id}
+                onOpen={() => actions.openInEditor(palette.id)}
+                onRename={(name) => actions.rename(palette.id, name)}
+                onDuplicate={() => actions.duplicate(palette.id)}
+                onDelete={() => actions.remove(palette.id)}
+              />
             ))}
           </ul>
         )}

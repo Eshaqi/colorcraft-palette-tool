@@ -25,11 +25,19 @@ test.describe('harmonies', () => {
       '#0000FF',
     ]);
 
+    // The harmony's name is suggested as the palette name.
+    await expect(page.getByLabel('Palette name')).toHaveValue(
+      'Triadic of #FF0000'
+    );
     await page.getByRole('button', { name: 'Save palette' }).click();
-    await expect(page.getByText('Palette 1', { exact: true })).toBeVisible();
+    await expect(
+      page.getByText('Triadic of #FF0000', { exact: true })
+    ).toBeVisible();
     await expect(page.getByText('3 colors')).toBeVisible();
 
-    await page.getByRole('button', { name: 'Delete Palette 1' }).click();
+    await page
+      .getByRole('button', { name: 'Delete Triadic of #FF0000' })
+      .click();
     await expect(page.getByText('No saved palettes yet')).toBeVisible();
   });
 

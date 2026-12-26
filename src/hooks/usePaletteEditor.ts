@@ -39,6 +39,11 @@ export function usePaletteEditor() {
   );
   const swatches = history.present;
 
+  // Which saved palette is open in the editor (if any), and the name typed
+  // in the name field. These are not part of undo and redo.
+  const [name, setName] = useState('');
+  const [editingId, setEditingId] = useState<string | null>(null);
+
   // For changes that are always the same result (no randomness).
   const update = useCallback(
     (change: (current: Swatch[]) => Swatch[]) =>
@@ -61,13 +66,33 @@ export function usePaletteEditor() {
     return true;
   };
 
-  const load = (colors: Color[]) => {
+  /** Replaces the editor's colors. Pass `source` when it comes from a saved palette. */
+  const load = (colors: Color[], source?: { id?: string; name?: string }) => {
     const next = toSwatches(colors);
     setHistory((h) => pushHistory(h, next));
+    setEditingId(source?.id ?? null);
+    setName(source?.name ?? '');
+  };
+
+  /** Remember that the editor now shows this saved palette. */
+  const markSaved = (id: string, savedName: string) => {
+    setEditingId(id);
+    setName(savedName);
+  };
+
+  /** A fresh random palette, not connected to any saved one. */
+  const startNew = () => {
+    const next = createStart();
+    setHistory((h) => pushHistory(h, next));
+    setEditingId(null);
+    setName('');
   };
 
   return {
     swatches,
+    name,
+    setName,
+    editingId,
     colors: toColors(swatches),
     canUndo: canUndo(history),
     canRedo: canRedo(history),
@@ -78,6 +103,8 @@ export function usePaletteEditor() {
       update((s) => moveColor(s, hex, direction)),
     regenerate: regenerateColors,
     load,
+    markSaved,
+    startNew,
     undo: () => setHistory(undo),
     redo: () => setHistory(redo),
   };

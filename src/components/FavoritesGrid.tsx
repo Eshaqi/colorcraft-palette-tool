@@ -1,7 +1,9 @@
 import { useEffect, useState } from 'react';
 import { Download, X } from 'lucide-react';
 import type { Color } from '../types/color';
-import { formatRgb } from '../lib/color';
+import type { Palette } from '../types/palette';
+import { formatHex, formatRgb } from '../lib/color';
+import { EDITOR_TARGET, getAddStatus } from '../lib/palette';
 
 interface Props {
   colors: Color[];
@@ -10,6 +12,8 @@ interface Props {
   onClearAll: () => void;
   onExportJson: () => void;
   onExportCsv: () => void;
+  palettes: Palette[];
+  onAddToPalette: (color: Color, target: string) => void;
 }
 
 export function FavoritesGrid({
@@ -19,6 +23,8 @@ export function FavoritesGrid({
   onClearAll,
   onExportJson,
   onExportCsv,
+  palettes,
+  onAddToPalette,
 }: Props) {
   // Two-step "Remove all" so a stray click can't wipe everything.
   const [confirming, setConfirming] = useState(false);
@@ -114,6 +120,27 @@ export function FavoritesGrid({
                   {formatRgb(c)}
                 </span>
               </button>
+              <select
+                value=""
+                onChange={(e) => onAddToPalette(c, e.target.value)}
+                aria-label={`Add ${formatHex(c)} to a palette`}
+                className="mx-2 mt-2.5 h-8 w-[calc(100%-1rem)] rounded-lg border border-line bg-bg px-2 text-xs text-muted outline-none focus:border-cur"
+              >
+                <option value="" disabled>
+                  Add to palette…
+                </option>
+                <option value={EDITOR_TARGET}>Editor palette</option>
+                {palettes.map((p) => {
+                  const status = getAddStatus(p.colors, c);
+                  return (
+                    <option key={p.id} value={p.id} disabled={status !== 'ok'}>
+                      {p.name}
+                      {status === 'duplicate' && ' (already added)'}
+                      {status === 'full' && ' (full)'}
+                    </option>
+                  );
+                })}
+              </select>
               <button
                 onClick={() => onRemove(c)}
                 aria-label={`Remove ${c.hex.toUpperCase()} from favorites`}

@@ -24,8 +24,8 @@ import { usePalettes } from './hooks/usePalettes';
 import { Tabs } from './components/Tab';
 import { PalettesPage } from './pages/PalettesPage';
 import { HarmonySection } from './components/HarmonySection';
-import { navigateTo } from './lib/route';
 import { usePaletteEditor } from './hooks/usePaletteEditor';
+import { usePaletteActions } from './hooks/usePaletteActions';
 
 /** Keeps only valid colors from storage  */
 const parseColorList = (raw: unknown): Color[] | null =>
@@ -37,9 +37,9 @@ function App() {
   const { canInstall, install } = useInstallPrompt();
 
   const route = useHashRoute();
-  const { palettes, addPalette, removePalette } = usePalettes();
-
+  const library = usePalettes();
   const editor = usePaletteEditor();
+  const actions = usePaletteActions(editor, library);
 
   const [history, setHistory] = useLocalStorage<Color[]>(
     HISTORY_KEY,
@@ -108,17 +108,6 @@ function App() {
     toast(`Removed ${c.hex.toUpperCase()}`, 'info');
   };
 
-  const openHarmonyInEditor = (name: string, colors: Color[]) => {
-    editor.load(colors);
-    toast(`Opened "${name}" in the editor`, 'success');
-    navigateTo('palettes');
-  };
-
-  const savePalette = (colors: Color[]) => {
-    const palette = addPalette(`Palette ${palettes.length + 1}`, colors);
-    toast(`Saved "${palette.name}"`, 'success');
-  };
-
   const rootStyle = {
     '--cur': current.hex,
     '--cur-ink': getContrast(current).ink,
@@ -151,7 +140,7 @@ function App() {
 
               <HarmonySection
                 color={current}
-                onUseAsPalette={openHarmonyInEditor}
+                onUseAsPalette={actions.openHarmony}
               />
 
               <RecentList
@@ -167,6 +156,8 @@ function App() {
 
               <FavoritesGrid
                 colors={favorites}
+                palettes={library.palettes}
+                onAddToPalette={actions.addColor}
                 onSelect={setCurrent}
                 onRemove={removeFavorite}
                 onClearAll={() => {
@@ -186,10 +177,9 @@ function App() {
           ) : (
             <PalettesPage
               editor={editor}
+              actions={actions}
               currentColor={current}
-              palettes={palettes}
-              onSave={savePalette}
-              onRemove={removePalette}
+              palettes={library.palettes}
             />
           )}
         </main>

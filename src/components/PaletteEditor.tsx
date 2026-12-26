@@ -19,12 +19,20 @@ import { useClipboard } from '../hooks/useClipboard';
 import { useEditorShortcuts } from '../hooks/useEditorShortcuts';
 import type { PaletteEditorState } from '../hooks/usePaletteEditor';
 import { useToast } from '../hooks/useToast';
+import type { Palette } from '../types/palette';
+import { MAX_PALETTE_NAME } from '../lib/palette';
 
 interface Props {
   editor: PaletteEditorState;
   /** The color currently open on the Explore tab. */
   currentColor: Color;
-  onSave: (colors: Color[]) => void;
+  /** The saved palette that is open in the editor, if any. */
+  editingPalette: Palette | undefined;
+  /** Name suggested when the name field is empty, like "Palette 3". */
+  defaultName: string;
+  onSave: () => void;
+  onSaveAsNew: () => void;
+  onStartNew: () => void;
 }
 
 const iconButton =
@@ -33,7 +41,15 @@ const iconButton =
 const toolbarButton =
   'inline-flex h-10 items-center gap-2 rounded-xl border border-line bg-surface px-4 font-medium transition-colors hover:bg-soft disabled:pointer-events-none disabled:opacity-40';
 
-export function PaletteEditor({ editor, currentColor, onSave }: Props) {
+export function PaletteEditor({
+  editor,
+  currentColor,
+  editingPalette,
+  defaultName,
+  onSave,
+  onSaveAsNew,
+  onStartNew,
+}: Props) {
   const toast = useToast();
   const { copy } = useClipboard();
   const [text, setText] = useState('');
@@ -80,7 +96,7 @@ export function PaletteEditor({ editor, currentColor, onSave }: Props) {
   };
 
   return (
-    <section aria-labelledby="editor-title" className="mt-8">
+    <section id="editor" aria-labelledby="editor-title" className="mt-8">
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <h3
           id="editor-title"
@@ -110,12 +126,6 @@ export function PaletteEditor({ editor, currentColor, onSave }: Props) {
             className={`${toolbarButton} px-3`}
           >
             <Redo2 size={18} />
-          </button>
-          <button
-            onClick={() => onSave(editor.colors)}
-            className="inline-flex h-10 items-center gap-2 rounded-xl bg-cur px-4 font-medium text-cur-ink transition-[filter] hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cur"
-          >
-            <Save size={18} /> Save palette
           </button>
         </div>
       </div>
@@ -215,6 +225,63 @@ export function PaletteEditor({ editor, currentColor, onSave }: Props) {
           />
           Add current color
         </button>
+      </div>
+
+      <div className="mt-6 rounded-2xl border border-line bg-surface p-4">
+        <label
+          htmlFor="palette-name"
+          className="mb-2 block text-sm font-medium"
+        >
+          Palette name
+        </label>
+        <form
+          onSubmit={(event) => {
+            event.preventDefault();
+            onSave();
+          }}
+          className="flex flex-wrap items-center gap-2"
+        >
+          <input
+            id="palette-name"
+            value={editor.name}
+            onChange={(e) => editor.setName(e.target.value)}
+            maxLength={MAX_PALETTE_NAME}
+            placeholder={editingPalette?.name ?? defaultName}
+            autoComplete="off"
+            className="h-10 min-w-0 flex-1 basis-48 rounded-xl border border-line bg-bg px-3 outline-none placeholder:text-muted focus:border-cur"
+          />
+          <button
+            type="submit"
+            className="inline-flex h-10 items-center gap-2 rounded-xl bg-cur px-4 font-medium text-cur-ink transition-[filter] hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cur"
+          >
+            <Save size={18} />
+            {editingPalette ? 'Update palette' : 'Save palette'}
+          </button>
+          {editingPalette && (
+            <>
+              <button
+                type="button"
+                onClick={onSaveAsNew}
+                className={toolbarButton}
+              >
+                Save as new
+              </button>
+              <button
+                type="button"
+                onClick={onStartNew}
+                className={toolbarButton}
+              >
+                New palette
+              </button>
+            </>
+          )}
+        </form>
+        {editingPalette && (
+          <p className="mt-2 text-sm text-muted">
+            Editing “{editingPalette.name}”. Update replaces it with the colors
+            above.
+          </p>
+        )}
       </div>
     </section>
   );
