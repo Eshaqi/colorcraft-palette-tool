@@ -4,14 +4,24 @@ import { formatHex, getContrast } from '../lib/color';
 import { decodeShare } from '../lib/share';
 import { useHash } from '../hooks/useHashRoute';
 import type { PaletteActions } from '../hooks/usePaletteActions';
+import type { Palette } from '../types/palette';
+import { findSavedMatch } from '../lib/palette';
 
 const button =
   'inline-flex h-10 items-center gap-2 rounded-xl border border-line bg-surface px-4 font-medium transition-colors hover:bg-soft';
 
 /** Shows a palette that was opened from a shared link. Nothing is saved until you choose. */
-export function SharedPalettePage({ actions }: { actions: PaletteActions }) {
+export function SharedPalettePage({
+  actions,
+  palettes,
+}: {
+  actions: PaletteActions;
+  palettes: Palette[];
+}) {
   const hash = useHash();
   const shared = useMemo(() => decodeShare(hash), [hash]);
+  // "Saved" means saved in this browser: look for the same colors here.
+  const saved = shared ? findSavedMatch(palettes, shared.colors) : undefined;
 
   if (!shared) {
     return (
@@ -49,7 +59,9 @@ export function SharedPalettePage({ actions }: { actions: PaletteActions }) {
         Shared palette
       </h2>
       <p className="mt-1 text-muted">
-        This palette came from a link. It isn&apos;t saved yet.
+        {saved
+          ? `You already have this palette saved as “${saved.name}”.`
+          : "This palette came from a link. It isn't saved in this browser yet."}
       </p>
 
       <h3 className="mt-8 mb-4 font-display text-xl font-semibold tracking-tight md:text-2xl">
@@ -75,15 +87,29 @@ export function SharedPalettePage({ actions }: { actions: PaletteActions }) {
       </ul>
 
       <div className="mt-6 flex flex-wrap items-center gap-2">
-        <button
-          onClick={() => actions.saveShared(shared)}
-          className="inline-flex h-10 items-center gap-2 rounded-xl bg-cur px-4 font-medium text-cur-ink transition-[filter] hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cur"
-        >
-          <Save size={18} /> Save to my palettes
-        </button>
-        <button onClick={() => actions.openShared(shared)} className={button}>
-          <SquarePen size={18} /> Open in editor
-        </button>
+        {saved ? (
+          <button
+            onClick={() => actions.openSaved(saved.id)}
+            className="inline-flex h-10 items-center gap-2 rounded-xl bg-cur px-4 font-medium text-cur-ink transition-[filter] hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cur"
+          >
+            <SquarePen size={18} /> Open saved palette
+          </button>
+        ) : (
+          <>
+            <button
+              onClick={() => actions.saveShared(shared)}
+              className="inline-flex h-10 items-center gap-2 rounded-xl bg-cur px-4 font-medium text-cur-ink transition-[filter] hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cur"
+            >
+              <Save size={18} /> Save to my palettes
+            </button>
+            <button
+              onClick={() => actions.openShared(shared)}
+              className={button}
+            >
+              <SquarePen size={18} /> Open in editor
+            </button>
+          </>
+        )}
         <button
           onClick={() => actions.share(shared.name, shared.colors)}
           className={button}

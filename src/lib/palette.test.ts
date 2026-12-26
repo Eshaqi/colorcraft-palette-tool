@@ -4,6 +4,7 @@ import {
   chooseNewName,
   copyPalette,
   createPalette,
+  findSavedMatch,
   makeUniqueName,
   MAX_PALETTE_COLORS,
   MAX_PALETTE_NAME,
@@ -177,5 +178,28 @@ describe('addColorToPalette', () => {
       }))
     );
     expect(addColorToPalette(full, gold).status).toBe('full');
+  });
+});
+
+describe('findSavedMatch', () => {
+  const gold = { hex: '#f2b51d', r: 242, g: 181, b: 29 };
+  const brand = createPalette('Brand', [violet, teal]);
+  const other = createPalette('Other', [violet, gold]);
+
+  it('finds a palette with the same colors, whatever its name', () => {
+    expect(findSavedMatch([other, brand], [violet, teal])).toBe(brand);
+  });
+
+  it('needs the same colors in the same order', () => {
+    expect(findSavedMatch([brand], [teal, violet])).toBeUndefined();
+  });
+
+  it('does not match a palette with more or fewer colors', () => {
+    expect(findSavedMatch([brand], [violet, teal, gold])).toBeUndefined();
+    expect(findSavedMatch([brand], [violet])).toBeUndefined();
+  });
+
+  it('returns undefined when nothing is saved', () => {
+    expect(findSavedMatch([], [violet, teal])).toBeUndefined();
   });
 });
