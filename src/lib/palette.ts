@@ -133,3 +133,18 @@ export function parsePalettes(raw: unknown): Palette[] | null {
 
   return palettes;
 }
+
+/**
+ * A saved palette with exactly these colors in this order (names are ignored),
+ * or undefined. Used to notice that a shared palette is already saved.
+ */
+export function findSavedMatch(
+  palettes: Palette[],
+  colors: Color[]
+): Palette | undefined {
+  return palettes.find(
+    (p) =>
+      p.colors.length === colors.length &&
+      p.colors.every((c, i) => c.hex === colors[i].hex)
+  );
+}

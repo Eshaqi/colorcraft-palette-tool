@@ -60,6 +60,12 @@ export function usePaletteActions(
     document.getElementById('editor')?.scrollIntoView();
   };
 
+  /** Opens a saved palette from somewhere other than the Palettes tab. */
+  const openSaved = (id: string) => {
+    openInEditor(id);
+    navigateTo('palettes');
+  };
+
   /** Colors from a harmony on the Explore tab. */
   const openHarmony = (name: string, colors: Color[]) => {
     editor.load(colors, { name });
@@ -146,6 +152,7 @@ export function usePaletteActions(
     save,
     saveAsNew,
     openInEditor,
+    openSaved,
     openHarmony,
     rename,
     duplicate,

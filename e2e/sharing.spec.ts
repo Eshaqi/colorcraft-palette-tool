@@ -44,7 +44,9 @@ test.describe('share links', () => {
   }) => {
     await page.goto(sampleLink);
     await expect(page.getByRole('heading', { name: 'Brand' })).toBeVisible();
-    await expect(page.getByText("It isn't saved yet")).toBeVisible();
+    await expect(
+      page.getByText("It isn't saved in this browser yet")
+    ).toBeVisible();
     expect(
       await page.evaluate(() => localStorage.getItem('color-palettes'))
     ).toBeNull();
@@ -88,6 +90,36 @@ test.describe('share links', () => {
       .getByRole('listitem')
       .allInnerTexts();
     expect(shown.map((text) => text.trim())).toEqual(hexes);
+  });
+
+  test('notices a shared palette that is already saved in this browser', async ({
+    page,
+  }) => {
+    await page.goto('./#/palettes');
+    await page.getByLabel('Palette name').fill('Sunset');
+    await page.getByRole('button', { name: 'Save palette' }).click();
+    await page.getByRole('button', { name: 'Copy link to Sunset' }).click();
+    const link = await page.evaluate(() => navigator.clipboard.readText());
+
+    // Same browser, so the palette is already here.
+    await page.goto(link);
+    await expect(
+      page.getByText('You already have this palette saved as “Sunset”')
+    ).toBeVisible();
+    await expect(
+      page.getByRole('button', { name: 'Save to my palettes' })
+    ).toBeHidden();
+
+    await page.getByRole('button', { name: 'Open saved palette' }).click();
+    await expect(page).toHaveURL(/#\/palettes$/);
+    await expect(page.getByLabel('Palette name')).toHaveValue('Sunset');
+    await expect(
+      page.getByRole('button', { name: 'Update palette' })
+    ).toBeVisible();
+    // Still just one saved palette: nothing was duplicated.
+    await expect(
+      page.getByRole('region', { name: 'Saved palettes' }).getByRole('listitem')
+    ).toHaveCount(1);
   });
 
   test('explains a link that cannot be read', async ({ page }) => {

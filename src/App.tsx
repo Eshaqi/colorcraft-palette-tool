@@ -184,7 +184,7 @@ function App() {
               palettes={library.palettes}
             />
           ) : (
-            <SharedPalettePage actions={actions} />
+            <SharedPalettePage actions={actions} palettes={library.palettes} />
           )}
         </main>
 
