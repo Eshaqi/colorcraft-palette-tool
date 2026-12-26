@@ -1,8 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import {
+  addColorToPalette,
+  chooseNewName,
+  copyPalette,
   createPalette,
+  makeUniqueName,
   MAX_PALETTE_COLORS,
   MAX_PALETTE_NAME,
+  nextDefaultName,
+  normalizeName,
   parsePalettes,
 } from './palette';
 
@@ -71,5 +77,105 @@ describe('parsePalettes', () => {
     ])!;
     expect(p.name).toHaveLength(MAX_PALETTE_NAME);
     expect(p.colors).toHaveLength(MAX_PALETTE_COLORS);
+  });
+});
+
+describe('names', () => {
+  it('normalizeName trims and limits the length', () => {
+    expect(normalizeName('  Brand  ')).toBe('Brand');
+    expect(normalizeName('x'.repeat(100))).toHaveLength(MAX_PALETTE_NAME);
+  });
+
+  it('nextDefaultName picks the first free number', () => {
+    expect(nextDefaultName([])).toBe('Palette 1');
+    expect(nextDefaultName(['Palette 1', 'Palette 2'])).toBe('Palette 3');
+    expect(nextDefaultName(['Palette 2'])).toBe('Palette 1');
+    expect(nextDefaultName(['Palette 1'])).toBe('Palette 2');
+  });
+
+  it('makeUniqueName only changes names that are taken', () => {
+    expect(makeUniqueName('Brand', [])).toBe('Brand');
+    expect(makeUniqueName('Brand', ['Brand'])).toBe('Brand 2');
+    expect(makeUniqueName('Brand', ['brand', 'Brand 2'])).toBe('Brand 3');
+    expect(makeUniqueName('   ', [])).toBe('Untitled palette');
+  });
+
+  it('makeUniqueName keeps the result inside the length limit', () => {
+    const long = 'x'.repeat(MAX_PALETTE_NAME);
+    const result = makeUniqueName(long, [long]);
+    expect(result.length).toBeLessThanOrEqual(MAX_PALETTE_NAME);
+    expect(result.endsWith(' 2')).toBe(true);
+  });
+});
+
+describe('chooseNewName', () => {
+  it('uses the next automatic name when empty', () => {
+    expect(chooseNewName('', ['Palette 1'])).toBe('Palette 2');
+    expect(chooseNewName('   ', [])).toBe('Palette 1');
+  });
+
+  it('keeps a free name, even one that looks automatic', () => {
+    expect(chooseNewName('Brand', ['Palette 1'])).toBe('Brand');
+    expect(chooseNewName('Palette 7', ['Palette 1'])).toBe('Palette 7');
+  });
+
+  it('numbers a taken custom name', () => {
+    expect(chooseNewName('Brand', ['Brand'])).toBe('Brand 2');
+  });
+
+  it('gives a taken automatic name the next free automatic name', () => {
+    expect(chooseNewName('Palette 1', ['Palette 1'])).toBe('Palette 2');
+    expect(chooseNewName('palette 2', ['Palette 1', 'Palette 2'])).toBe(
+      'Palette 3'
+    );
+  });
+});
+
+describe('copyPalette', () => {
+  const original = createPalette('Brand', [violet, teal]);
+
+  it('copies the colors with a new id and a "copy" name', () => {
+    const copy = copyPalette(original, ['Brand']);
+    expect(copy.id).not.toBe(original.id);
+    expect(copy.name).toBe('Brand copy');
+    expect(copy.colors).toEqual(original.colors);
+    expect(copy.colors).not.toBe(original.colors);
+  });
+
+  it('numbers further copies', () => {
+    expect(copyPalette(original, ['Brand', 'Brand copy']).name).toBe(
+      'Brand copy 2'
+    );
+  });
+});
+
+describe('addColorToPalette', () => {
+  const gold = { hex: '#f2b51d', r: 242, g: 181, b: 29 };
+  const base = createPalette('Brand', [violet, teal]);
+
+  it('adds a new color to the end', () => {
+    const { palette, status } = addColorToPalette(base, gold);
+    expect(status).toBe('ok');
+    expect(palette.colors).toEqual([violet, teal, gold]);
+    expect(base.colors).toHaveLength(2);
+  });
+
+  it('refuses duplicates', () => {
+    const result = addColorToPalette(base, violet);
+    expect(result.status).toBe('duplicate');
+    expect(result.palette).toBe(base);
+  });
+
+  it('refuses a color when the palette is full', () => {
+    const full = createPalette(
+      'Full',
+      Array.from({ length: MAX_PALETTE_COLORS }, (_, i) => ({
+        hex: `#0${i}0000`,
+        r: i,
+        g: 0,
+        b: 0,
+      }))
+    );
+    expect(addColorToPalette(full, gold).status).toBe('full');
   });
 });

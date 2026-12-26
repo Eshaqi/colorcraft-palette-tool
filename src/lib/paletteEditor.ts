@@ -1,7 +1,7 @@
 import type { Color } from '../types/color';
 import { clamp, hslToColor, toHsl } from './color';
 import { HUE_SCHEMES } from './harmony';
-import { MAX_PALETTE_COLORS } from './palette';
+import { getAddStatus, MAX_PALETTE_COLORS, type AddStatus } from './palette';
 
 /** One slot in the editor: a color that can be locked in place. */
 export interface Swatch {
@@ -12,7 +12,7 @@ export interface Swatch {
 export const MIN_EDITOR_COLORS = 2;
 export const MAX_EDITOR_COLORS = MAX_PALETTE_COLORS;
 
-export type AddStatus = 'ok' | 'duplicate' | 'full';
+export type { AddStatus };
 
 export const toSwatches = (colors: Color[]): Swatch[] =>
   colors.slice(0, MAX_EDITOR_COLORS).map((color) => ({ color, locked: false }));
@@ -21,9 +21,7 @@ export const toColors = (swatches: Swatch[]): Color[] =>
   swatches.map((s) => s.color);
 
 export function canAddColor(swatches: Swatch[], color: Color): AddStatus {
-  if (swatches.length >= MAX_EDITOR_COLORS) return 'full';
-  if (swatches.some((s) => s.color.hex === color.hex)) return 'duplicate';
-  return 'ok';
+  return getAddStatus(toColors(swatches), color);
 }
 
 // Every function below returns the SAME array when nothing changed, so the
