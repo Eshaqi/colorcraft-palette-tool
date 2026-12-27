@@ -32,9 +32,9 @@ Explore a color, build a palette and share it with a link. There is no account a
 
 ## Screenshots
 
-| Palette editor                                         | On a phone                                           |
-| ------------------------------------------------------ | ---------------------------------------------------- |
-| ![Palette editor](docs/screenshots/palettes-light.png) | ![Mobile](docs/screenshots/mobile-palette-light.png) |
+| Palette editor                                         | On a phone                                            |
+| ------------------------------------------------------ | ----------------------------------------------------- |
+| ![Palette editor](docs/screenshots/palettes-light.png) | ![Mobile](docs/screenshots/mobile-palettes-light.png) |
 
 ## Keyboard shortcuts
 
