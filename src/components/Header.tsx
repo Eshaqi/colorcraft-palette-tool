@@ -18,26 +18,20 @@ export function Header({
   children,
 }: Props) {
   return (
-    <header className="flex h-16 items-center justify-between md:h-19">
-      <div className="flex items-center gap-3 font-display text-[22px] font-bold tracking-tight">
+    <header className="flex min-w-0 flex-wrap items-center justify-between gap-y-3 py-3 md:h-19 md:flex-nowrap md:py-0">
+      <div className="flex min-w-0 items-center gap-3 font-display text-[22px] font-bold tracking-tight">
         <div
           aria-hidden
-          className="grid size-8.5 grid-cols-3 overflow-hidden rounded-[10px]"
+          className="grid size-8.5 shrink-0 grid-cols-3 overflow-hidden rounded-[10px]"
         >
           <i style={{ background: '#5B3DF5' }} />
           <i style={{ background: '#F2B51D' }} />
           <i style={{ background: '#14B8A6' }} />
         </div>
-        ColorCraft
+        <span className="truncate">ColorCraft</span>
       </div>
 
-      {children && (
-        <div className="order-last flex w-full justify-center md:order-none md:w-auto">
-          {children}
-        </div>
-      )}
-
-      <div className="flex items-center gap-2.5">
+      <div className="flex shrink-0 items-center gap-2.5 md:order-3">
         {canInstall && (
           <button
             onClick={onInstall}
@@ -68,6 +62,12 @@ export function Header({
           ))}
         </div>
       </div>
+
+      {children && (
+        <div className="order-last w-full min-w-0 md:order-2 md:w-auto">
+          {children}
+        </div>
+      )}
     </header>
   );
 }
