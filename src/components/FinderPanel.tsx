@@ -101,7 +101,7 @@ export function FinderPanel({
         </label>
 
         <div
-          className={`flex h-12 flex-1 items-center gap-2.5 rounded-xl border bg-bg px-3.5 transition-shadow ${
+          className={`flex h-12 min-w-0 flex-1 items-center gap-2.5 rounded-xl border bg-bg px-3.5 transition-shadow ${
             showError
               ? 'border-red-500 focus-within:shadow-[0_0_0_3px_rgb(239_68_68/.2)]'
               : 'border-line focus-within:border-cur focus-within:shadow-[0_0_0_3px_color-mix(in_srgb,var(--cur)_22%,transparent)]'

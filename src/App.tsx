@@ -129,7 +129,7 @@ function App() {
         <main>
           {route === 'explore' ? (
             <>
-              <div className="mt-2 grid gap-4 md:gap-6 lg:grid-cols-[7fr_5fr]">
+              <div className="mt-2 grid grid-cols-1 gap-4 md:gap-6 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
                 <ColorStage color={current} onSelectShade={choose} />
                 <FinderPanel
                   color={current}
