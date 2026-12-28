@@ -1,4 +1,6 @@
 import type { Color, WcagLevel } from '../types/color';
+import { cmykToRgb, hsbToRgb, oklchToRgb } from './colorFormats';
+import { cssNameToHex } from './cssColors';
 
 export const clamp = (n: number, min: number, max: number) =>
   Math.min(max, Math.max(min, n));
@@ -69,10 +71,70 @@ export function toHsl({ r, g, b }: Color): { h: number; s: number; l: number } {
   };
 }
 
+const NUMBER = /^[+-]?(?:\d+\.?\d*|\.\d+)$/;
+
+const toNumber = (token: string): number | null =>
+  NUMBER.test(token) ? Number(token) : null;
+
+/** "75%" and "75" both mean 75. */
+const toPercent = (token: string): number | null =>
+  toNumber(token.replace(/%$/, ''));
+
 /**
- * Accepts: "#5b3df5", "5b3df5", "#fff", "rgb(91, 61, 245)",
- * "rgb(91 61 245)" and "hsl(250, 90%, 60%)". Returns null when invalid.
+ * The values inside "name(...)", split on commas or spaces. Anything after a
+ * "/" (the transparency part) is ignored. Returns null if it isn't that function.
  */
+function functionArgs(value: string, name: string): string[] | null {
+  const match = new RegExp(`^${name}\\(\\s*([^)]*?)\\s*\\)$`, 'i').exec(value);
+  if (!match) return null;
+  return match[1]
+    .split('/')[0]
+    .split(/[\s,]+/)
+    .filter(Boolean);
+}
+
+const inRange = (n: number | null, min: number, max: number): n is number =>
+  n !== null && n >= min && n <= max;
+
+/** "62.8%" and "0.628" both mean the same lightness. */
+function toLightness(token: string): number | null {
+  if (!token.endsWith('%')) return toNumber(token);
+  const percent = toPercent(token);
+  return percent === null ? null : percent / 100;
+}
+
+function parseOklch(args: string[]): Color | null {
+  if (args.length !== 3) return null;
+  const l = toLightness(args[0]);
+  const c = toNumber(args[1]);
+  const h = toNumber(args[2].replace(/deg$/i, ''));
+  if (!inRange(l, 0, 1) || !inRange(c, 0, 0.5) || h === null) return null;
+  return makeColor(...oklchToRgb(l, c, h));
+}
+
+function parseHsb(args: string[]): Color | null {
+  if (args.length !== 3) return null;
+  const h = toNumber(args[0].replace(/deg$/i, ''));
+  const s = toPercent(args[1]);
+  const b = toPercent(args[2]);
+  if (h === null || !inRange(s, 0, 100) || !inRange(b, 0, 100)) return null;
+  return makeColor(...hsbToRgb(h, s, b));
+}
+
+function parseCmyk(args: string[]): Color | null {
+  if (args.length !== 4) return null;
+  const [c, m, y, k] = args.map(toPercent);
+  if (![c, m, y, k].every((n) => inRange(n, 0, 100))) return null;
+  return makeColor(...cmykToRgb(c!, m!, y!, k!));
+}
+
+/**
+ * Accepts HEX ("#5b3df5", "5b3df5", "#fff"), "rgb(91, 61, 245)", "rgb(91 61 245)",
+ * "hsl(250, 90%, 60%)", "oklch(52.25% 0.2549 280.33)", "hsb(250, 75%, 96%)",
+ * "cmyk(63%, 75%, 0%, 4%)" and CSS color names like "rebeccapurple".
+ * Returns null when invalid.
+ */
+
 export function parseColor(input: string): Color | null {
   const value = input.trim();
   if (!value) return null;
@@ -100,7 +162,17 @@ export function parseColor(input: string): Color | null {
     return hslToColor(h, s, l);
   }
 
-  return null;
+  const oklch = functionArgs(value, 'oklch');
+  if (oklch) return parseOklch(oklch);
+
+  const hsb = functionArgs(value, 'hs[bv]');
+  if (hsb) return parseHsb(hsb);
+
+  const cmyk = functionArgs(value, 'cmyk');
+  if (cmyk) return parseCmyk(cmyk);
+
+  const named = cssNameToHex(value);
+  return named ? hexToColor(named) : null;
 }
 
 /** Runtime check for data coming back from localStorage. */

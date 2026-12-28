@@ -48,3 +48,71 @@ test.describe('core flows', () => {
     ]);
   });
 });
+
+test.describe('more color formats', () => {
+  test.use({ permissions: ['clipboard-read', 'clipboard-write'] });
+
+  test('shows more formats in a section that starts closed', async ({
+    page,
+  }) => {
+    await page.goto('./');
+    await page.getByLabel(searchLabel).fill('#ff0000');
+
+    // Closed by default, so the extra rows are not visible yet.
+    await expect(page.getByText('oklch(62.80% 0.2577 29.23)')).toBeHidden();
+
+    await page.getByText('More formats').click();
+    await expect(page.getByText('oklch(62.80% 0.2577 29.23)')).toBeVisible();
+    await expect(page.getByText('hsb(0, 100%, 100%)')).toBeVisible();
+    await expect(page.getByText('cmyk(0%, 100%, 100%, 0%)')).toBeVisible();
+    // Pure red has an exact CSS name.
+    await expect(page.getByText('red', { exact: true })).toBeVisible();
+  });
+
+  test('copies one of the extra formats', async ({ page }) => {
+    await page.goto('./');
+    await page.getByLabel(searchLabel).fill('#ff0000');
+    await page.getByText('More formats').click();
+
+    await page.getByRole('button', { name: 'Copy OKLCH' }).click();
+    await expect(page.getByText('OKLCH copied')).toBeVisible();
+    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(
+      'oklch(62.80% 0.2577 29.23)'
+    );
+  });
+
+  test('only shows a name for colors that have one', async ({ page }) => {
+    await page.goto('./');
+    await page.getByText('More formats').click();
+
+    await page.getByLabel(searchLabel).fill('rebeccapurple');
+    await expect(page.getByLabel('Current color #663399')).toBeVisible();
+    await expect(
+      page.getByText('rebeccapurple', { exact: true })
+    ).toBeVisible();
+
+    await page.getByLabel(searchLabel).fill('#5b3df5');
+    await expect(page.getByLabel('Current color #5B3DF5')).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Copy Name' })).toBeHidden();
+  });
+
+  test('accepts the new formats in the search box', async ({ page }) => {
+    await page.goto('./');
+    const search = page.getByLabel(searchLabel);
+
+    await search.fill('tomato');
+    await expect(page.getByLabel('Current color #FF6347')).toBeVisible();
+
+    await search.fill('hsb(120, 100%, 100%)');
+    await expect(page.getByLabel('Current color #00FF00')).toBeVisible();
+
+    await search.fill('cmyk(100%, 100%, 0%, 0%)');
+    await expect(page.getByLabel('Current color #0000FF')).toBeVisible();
+
+    await search.fill('oklch(100% 0 0)');
+    await expect(page.getByLabel('Current color #FFFFFF')).toBeVisible();
+
+    await search.fill('oklch(nonsense)');
+    await expect(page.getByText("That isn't a valid color")).toBeVisible();
+  });
+});

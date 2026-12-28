@@ -29,6 +29,16 @@ for (const width of [320, 390, 1024]) {
         await search.fill(color);
         await page.getByRole('button', { name: 'Save to favorites' }).click();
       }
+
+      await page.getByText('More formats').click();
+
+      // The longest value must wrap onto a second line, never be cut off.
+      const longest = page.getByText(/^oklch\(/);
+      const isCutOff = await longest.evaluate(
+        (el) => el.scrollWidth > el.clientWidth
+      );
+      expect(isCutOff, 'the OKLCH value is cut off').toBe(false);
+
       await expectNoSideScroll(page);
 
       // The error message is the longest text in the panel.

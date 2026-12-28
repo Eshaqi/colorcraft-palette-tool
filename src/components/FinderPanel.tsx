@@ -10,7 +10,41 @@ import {
 import { useEffect, useRef, useState } from 'react';
 import { useClipboard } from '../hooks/useClipboard';
 import { useDebounce } from '../hooks/useDebounce';
-import { Check, Copy, Heart, Pipette, Search } from 'lucide-react';
+import { Check, ChevronDown, Copy, Heart, Pipette, Search } from 'lucide-react';
+import { formatCmyk, formatHsb, formatOklch } from '../lib/colorFormats';
+import { cssColorName } from '../lib/cssColors';
+
+interface ValueRowProps {
+  label: string;
+  value: string;
+  copied: boolean;
+  bordered: boolean;
+  onCopy: () => void;
+}
+
+function ValueRow({ label, value, copied, bordered, onCopy }: ValueRowProps) {
+  return (
+    <div
+      className={`flex min-h-13 items-center py-1 pl-4 pr-1.5 ${bordered ? 'border-t border-line' : ''}`}
+    >
+      <b className="w-16 flex-none text-sm font-medium text-muted">{label}</b>
+      <span className="min-w-0 break-words tabular-nums text-[15.5px] font-medium">
+        {value}
+      </span>
+      <button
+        onClick={onCopy}
+        aria-label={`Copy ${label}`}
+        className={`ml-auto grid size-10 flex-none place-items-center rounded-[10px] transition-colors ${
+          copied
+            ? 'bg-(--ok-bg) text-(--ok-ink)'
+            : 'text-muted hover:bg-soft hover:text-ink'
+        }`}
+      >
+        {copied ? <Check size={18} /> : <Copy size={18} />}
+      </button>
+    </div>
+  );
+}
 
 interface Props {
   color: Color;
@@ -62,6 +96,15 @@ export function FinderPanel({
     { id: 'hex', label: 'HEX', value: formatHex(color) },
     { id: 'rgb', label: 'RGB', value: formatRgb(color) },
     { id: 'hsl', label: 'HSL', value: formatHsl(color) },
+  ];
+
+  const cssName = cssColorName(color);
+  const moreValues = [
+    { id: 'oklch', label: 'OKLCH', value: formatOklch(color) },
+    { id: 'hsb', label: 'HSB', value: formatHsb(color) },
+    { id: 'cmyk', label: 'CMYK', value: formatCmyk(color) },
+    // Only shown when the color has exactly this CSS name.
+    ...(cssName ? [{ id: 'name', label: 'Name', value: cssName }] : []),
   ];
 
   const handleCopy = async (id: string, label: string, value: string) => {
@@ -117,14 +160,14 @@ export function FinderPanel({
             }
             spellCheck={false}
             autoComplete="off"
-            aria-label="Search by HEX, RGB or HSL"
+            aria-label="Search by color code or name"
             aria-invalid={showError}
             aria-describedby="color-hint"
             placeholder="#5B3DF5"
             className="min-w-0 flex-1 bg-transparent text-base font-medium outline-none placeholder:text-muted"
           />
           <small className="hidden flex-none text-[13px] text-muted sm:inline">
-            HEX, RGB or HSL
+            HEX, RGB, HSL or name
           </small>
         </div>
       </div>
@@ -134,33 +177,41 @@ export function FinderPanel({
         className={`-mt-2 text-[13.5px] ${showError ? 'text-red-600 dark:text-red-400' : 'text-muted'}`}
       >
         {showError
-          ? "That isn't a valid color. Try #5B3DF5, rgb(91, 61, 245) or hsl(250, 90%, 60%)."
-          : 'Type a code, or tap the swatch to pick visually. Results update as you type.'}
+          ? "That isn't a valid color. Try #5B3DF5, rgb(91, 61, 245) or hsl(250, 90%, 60%) or name like tomato."
+          : 'Type a code or a name like "tomato", or tap the swatch to pick visually. Results update as you type.'}
       </p>
 
       <div className="overflow-hidden rounded-[14px] border border-line">
         {values.map((v, i) => (
-          <div
+          <ValueRow
             key={v.id}
-            className={`flex h-13 items-center pl-4 pr-1.5 ${i > 0 ? 'border-t border-line' : ''}`}
-          >
-            <b className="w-13.5 text-sm font-medium text-muted">{v.label}</b>
-            <span className="tabular-nums text-[15.5px] font-medium">
-              {v.value}
-            </span>
-            <button
-              onClick={() => handleCopy(v.id, v.label, v.value)}
-              aria-label={`Copy ${v.label}`}
-              className={`ml-auto grid size-10 place-items-center rounded-[10px] transition-colors ${
-                copiedId === v.id
-                  ? 'bg-(--ok-bg) text-(--ok-ink)'
-                  : 'text-muted hover:bg-soft hover:text-ink'
-              }`}
-            >
-              {copiedId === v.id ? <Check size={18} /> : <Copy size={18} />}
-            </button>
-          </div>
+            label={v.label}
+            value={v.value}
+            copied={copiedId === v.id}
+            bordered={i > 0}
+            onCopy={() => handleCopy(v.id, v.label, v.value)}
+          />
         ))}
+
+        <details className="group border-t border-line">
+          <summary className="flex h-13 cursor-pointer list-none items-center justify-between pl-4 pr-3.5 text-sm font-medium text-muted transition-colors hover:text-ink focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-cur [&::-webkit-details-marker]:hidden">
+            More formats
+            <ChevronDown
+              size={18}
+              className="transition-transform group-open:rotate-180"
+            />
+          </summary>
+          {moreValues.map((v) => (
+            <ValueRow
+              key={v.id}
+              label={v.label}
+              value={v.value}
+              copied={copiedId === v.id}
+              bordered
+              onCopy={() => handleCopy(v.id, v.label, v.value)}
+            />
+          ))}
+        </details>
       </div>
 
       <div
