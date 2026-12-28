@@ -2,7 +2,7 @@ import { readFile } from 'node:fs/promises';
 import type { Download, Page } from '@playwright/test';
 
 export const basePath = process.env.BASE_PATH ?? '/colorcraft-palette-tool/';
-export const searchLabel = 'Search by HEX, RGB or HSL';
+export const searchLabel = 'Search by color code or name';
 
 export async function readDownload(download: Download): Promise<string> {
   return readFile(await download.path(), 'utf8');

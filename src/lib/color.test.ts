@@ -82,3 +82,73 @@ describe('storage + export compatibility', () => {
     );
   });
 });
+
+describe('parseColor: more formats', () => {
+  const close = (input: string, hex: string, tolerance = 1) => {
+    const result = parseColor(input);
+    const expected = hexToColor(hex)!;
+    expect(result, input).not.toBeNull();
+    for (const key of ['r', 'g', 'b'] as const) {
+      expect(Math.abs(result![key] - expected[key]), input).toBeLessThanOrEqual(
+        tolerance
+      );
+    }
+  };
+
+  it('reads CSS color names', () => {
+    expect(parseColor('rebeccapurple')?.hex).toBe('#663399');
+    expect(parseColor('  Tomato ')?.hex).toBe('#ff6347');
+    expect(parseColor('banana')).toBeNull();
+  });
+
+  it('reads oklch in the usual ways', () => {
+    close('oklch(62.8% 0.2577 29.23)', '#ff0000');
+    close('oklch(0.628 0.2577 29.23)', '#ff0000');
+    close('oklch(62.8%, 0.2577, 29.23)', '#ff0000');
+    close('oklch(62.8% 0.2577 29.23deg)', '#ff0000');
+    close('OKLCH(62.8% 0.2577 29.23 / 50%)', '#ff0000');
+    close('oklch(100% 0 0)', '#ffffff', 0);
+    close('oklch(0 0 0)', '#000000', 0);
+  });
+
+  it('wraps hue angles around the wheel', () => {
+    expect(parseColor('oklch(62.8% 0.2577 389.23)')?.hex).toBe(
+      parseColor('oklch(62.8% 0.2577 29.23)')?.hex
+    );
+    expect(parseColor('oklch(62.8% 0.2577 -330.77)')?.hex).toBe(
+      parseColor('oklch(62.8% 0.2577 29.23)')?.hex
+    );
+  });
+
+  it('rejects oklch values that make no sense', () => {
+    for (const input of [
+      'oklch(2 0 0)',
+      'oklch(101% 0 0)',
+      'oklch(50% -0.1 0)',
+      'oklch(50% 0.9 0)',
+      'oklch(50%)',
+      'oklch(50% 0.1 0 0)',
+      'oklch(a b c)',
+      'oklch()',
+      'oklch(50% 0.1 1e3)',
+    ]) {
+      expect(parseColor(input), input).toBeNull();
+    }
+  });
+
+  it('reads hsb and hsv', () => {
+    expect(parseColor('hsb(0, 100%, 100%)')?.hex).toBe('#ff0000');
+    expect(parseColor('hsv(120 100 100)')?.hex).toBe('#00ff00');
+    expect(parseColor('hsb(240deg, 100%, 100%)')?.hex).toBe('#0000ff');
+    expect(parseColor('hsb(0, 101%, 50%)')).toBeNull();
+    expect(parseColor('hsb(0, 100%)')).toBeNull();
+  });
+
+  it('reads cmyk', () => {
+    expect(parseColor('cmyk(0%, 100%, 100%, 0%)')?.hex).toBe('#ff0000');
+    expect(parseColor('cmyk(0, 0, 0, 100)')?.hex).toBe('#000000');
+    expect(parseColor('cmyk(0%, 0%, 0%, 0%)')?.hex).toBe('#ffffff');
+    expect(parseColor('cmyk(0%, 0%, 0%)')).toBeNull();
+    expect(parseColor('cmyk(0%, 0%, 0%, 120%)')).toBeNull();
+  });
+});
