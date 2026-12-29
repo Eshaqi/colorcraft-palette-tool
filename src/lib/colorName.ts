@@ -1,57 +1,50 @@
 import type { Color } from '../types/color';
 import { hexToColor } from './color';
+import { rgbToOklch } from './colorFormats';
+import { CSS_COLOR_LIST, cssColorName, cssDisplayName } from './cssColors';
 
-// A small, friendly list. Good enough for a label; not a full color dictionary.
-const NAMES: [string, string][] = [
-  ['Black', '#000000'],
-  ['Charcoal', '#2b2f3a'],
-  ['Slate', '#64748b'],
-  ['Silver', '#c0c4cc'],
-  ['White', '#ffffff'],
-  ['Red', '#e5484d'],
-  ['Crimson', '#b4233c'],
-  ['Maroon', '#7a1f2b'],
-  ['Pink', '#f472b6'],
-  ['Rose', '#fb7185'],
-  ['Orange', '#f76b15'],
-  ['Amber', '#f2b51d'],
-  ['Yellow', '#facc15'],
-  ['Gold', '#c9a227'],
-  ['Brown', '#8b5a2b'],
-  ['Lime', '#a3e635'],
-  ['Green', '#30a46c'],
-  ['Forest green', '#166534'],
-  ['Mint', '#7ee2b8'],
-  ['Olive', '#6b7a2a'],
-  ['Teal', '#14b8a6'],
-  ['Cyan', '#22d3ee'],
-  ['Sky blue', '#0ea5e9'],
-  ['Blue', '#2563eb'],
-  ['Navy', '#1e3a8a'],
-  ['Indigo', '#4f46e5'],
-  ['Violet blue', '#5b3df5'],
-  ['Violet', '#8b5cf6'],
-  ['Purple', '#8e4ec6'],
-  ['Magenta', '#d946ef'],
-  ['Lavender', '#c7d2fe'],
-  ['Beige', '#e8dcc4'],
-];
+type Lab = [l: number, a: number, b: number];
 
-const PALETTE = NAMES.map(([name, hex]) => ({ name, color: hexToColor(hex)! }));
+/**
+ * OKLab is OKLCH with the hue angle turned into two plain axes. Distances in
+ * it match what people see: colors that look close are close by the numbers.
+ */
+function toLab({ r, g, b }: Color): Lab {
+  const { l, c, h } = rgbToOklch(r, g, b);
+  const angle = (h * Math.PI) / 180;
+  return [l, c * Math.cos(angle), c * Math.sin(angle)];
+}
 
-/** Nearest named color by distance in RGB space (weighted for human vision). */
-export function nearestColorName(c: Color): string {
+// Built once when the page loads.
+const PALETTE = CSS_COLOR_LIST.map(({ name, hex }) => ({
+  name,
+  lab: toLab(hexToColor(hex)!),
+}));
+
+export interface ColorNameInfo {
+  /** Easy to read, like "Rebecca purple" */
+  name: string;
+  /** True when the color is exactly this CSS color, false when it is only the closest */
+  exact: boolean;
+}
+
+/** The CSS color that looks most like this one. */
+export function getColorName(color: Color): ColorNameInfo {
+  const exactName = cssColorName(color);
+  if (exactName) return { name: cssDisplayName(exactName), exact: true };
+
+  const target = toLab(color);
   let best = PALETTE[0];
-  let bestDist = Infinity;
+  let bestDistance = Infinity;
   for (const entry of PALETTE) {
-    const dr = c.r - entry.color.r;
-    const dg = c.g - entry.color.g;
-    const db = c.b - entry.color.b;
-    const dist = 2 * dr * dr + 4 * dg * dg + 3 * db * db;
-    if (dist < bestDist) {
-      bestDist = dist;
+    const dl = target[0] - entry.lab[0];
+    const da = target[1] - entry.lab[1];
+    const db = target[2] - entry.lab[2];
+    const distance = dl * dl + da * da + db * db;
+    if (distance < bestDistance) {
+      bestDistance = distance;
       best = entry;
     }
   }
-  return best.name;
+  return { name: cssDisplayName(best.name), exact: false };
 }

@@ -1,6 +1,6 @@
 import type { Color } from '../types/color';
 import { formatHsl, formatRgb, getContrast, makeShades } from '../lib/color';
-import { nearestColorName } from '../lib/colorName';
+import { getColorName } from '../lib/colorName';
 
 interface Props {
   color: Color;
@@ -12,12 +12,18 @@ const pill =
 
 export function ColorStage({ color, onSelectShade }: Props) {
   const contrast = getContrast(color);
+  const colorName = getColorName(color);
   const { colors, baseIndex } = makeShades(color);
 
   return (
     <div className="stage-bg flex min-h-80 flex-col justify-between rounded-3xl bg-cur p-5 text-cur-ink md:min-h-125 md:rounded-[28px] md:p-7">
       <div className="flex items-start justify-between gap-3">
-        <span className={pill}>{nearestColorName(color)}</span>
+        <span
+          className={pill}
+          title={colorName.exact ? 'CSS color name' : 'Closest CSS color name'}
+        >
+          {colorName.name}
+        </span>
         <span className={pill}>
           {contrast.bestRatio.toFixed(1)}:1 with {contrast.best} text
         </span>

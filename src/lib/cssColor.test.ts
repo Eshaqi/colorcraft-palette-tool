@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { hexToColor } from './color';
-import { CSS_COLORS, cssColorName, cssNameToHex } from './cssColors';
+import {
+  CSS_COLOR_LIST,
+  CSS_COLORS,
+  cssColorName,
+  cssDisplayName,
+  cssNameToHex,
+} from './cssColors';
 
 describe('CSS_COLORS', () => {
   it('has all 148 named colors of CSS', () => {
@@ -65,5 +71,39 @@ describe('cssColorName', () => {
 
   it('returns undefined for colors without a name', () => {
     expect(cssColorName(hexToColor('#5b3df5')!)).toBeUndefined();
+  });
+});
+
+describe('CSS_COLOR_LIST', () => {
+  it('lists each color once, even when it has two names', () => {
+    const hexes = CSS_COLOR_LIST.map((c) => c.hex);
+    expect(new Set(hexes).size).toBe(hexes.length);
+    expect(hexes.length).toBeLessThan(Object.keys(CSS_COLORS).length);
+    expect(CSS_COLOR_LIST.find((c) => c.hex === '#00ffff')?.name).toBe('aqua');
+  });
+});
+
+describe('cssDisplayName', () => {
+  it('capitalizes single words', () => {
+    expect(cssDisplayName('red')).toBe('Red');
+    expect(cssDisplayName('seashell')).toBe('Seashell');
+    expect(cssDisplayName('burlywood')).toBe('Burlywood');
+  });
+
+  it('splits names that are several words', () => {
+    expect(cssDisplayName('mediumvioletred')).toBe('Medium violet red');
+    expect(cssDisplayName('aliceblue')).toBe('Alice blue');
+    expect(cssDisplayName('lightgoldenrodyellow')).toBe(
+      'Light goldenrod yellow'
+    );
+    expect(cssDisplayName('rebeccapurple')).toBe('Rebecca purple');
+  });
+
+  it('only ever adds spaces and capital letters (no typos)', () => {
+    for (const name of Object.keys(CSS_COLORS)) {
+      const shown = cssDisplayName(name);
+      expect(shown.replaceAll(' ', '').toLowerCase(), name).toBe(name);
+      expect(shown).toMatch(/^[A-Z][a-z ]+$/);
+    }
   });
 });
