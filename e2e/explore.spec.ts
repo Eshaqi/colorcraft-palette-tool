@@ -116,3 +116,21 @@ test.describe('more color formats', () => {
     await expect(page.getByText("That isn't a valid color")).toBeVisible();
   });
 });
+
+test.describe('color names', () => {
+  test('shows the CSS name for a color that has one', async ({ page }) => {
+    await page.goto('./');
+    await page.getByLabel(searchLabel).fill('#663399');
+    await expect(page.getByTitle('CSS color name', { exact: true })).toHaveText(
+      'Rebecca purple'
+    );
+  });
+
+  test('shows the closest name for any other color', async ({ page }) => {
+    await page.goto('./');
+    await page.getByLabel(searchLabel).fill('#663398');
+    await expect(
+      page.getByTitle('Closest CSS color name', { exact: true })
+    ).toHaveText('Rebecca purple');
+  });
+});

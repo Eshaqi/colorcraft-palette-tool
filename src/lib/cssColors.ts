@@ -158,6 +158,123 @@ for (const [name, hex] of Object.entries(CSS_COLORS)) {
   if (!NAME_BY_HEX.has(hex)) NAME_BY_HEX.set(hex, name);
 }
 
+/** Every color once (colors with two names, like aqua and cyan, appear once). */
+export const CSS_COLOR_LIST: { name: string; hex: string }[] = [
+  ...NAME_BY_HEX,
+].map(([hex, name]) => ({ name, hex }));
+
+// CSS writes names as one word ("mediumvioletred"). These are the ones that
+// are really several words, so they can be shown as "Medium violet red".
+const MULTI_WORD_NAMES = [
+  'alice blue',
+  'antique white',
+  'blanched almond',
+  'blue violet',
+  'cadet blue',
+  'cornflower blue',
+  'dark blue',
+  'dark cyan',
+  'dark goldenrod',
+  'dark gray',
+  'dark green',
+  'dark grey',
+  'dark khaki',
+  'dark magenta',
+  'dark olive green',
+  'dark orange',
+  'dark orchid',
+  'dark red',
+  'dark salmon',
+  'dark sea green',
+  'dark slate blue',
+  'dark slate gray',
+  'dark slate grey',
+  'dark turquoise',
+  'dark violet',
+  'deep pink',
+  'deep sky blue',
+  'dim gray',
+  'dim grey',
+  'dodger blue',
+  'floral white',
+  'forest green',
+  'ghost white',
+  'green yellow',
+  'hot pink',
+  'indian red',
+  'lavender blush',
+  'lawn green',
+  'lemon chiffon',
+  'light blue',
+  'light coral',
+  'light cyan',
+  'light goldenrod yellow',
+  'light gray',
+  'light green',
+  'light grey',
+  'light pink',
+  'light salmon',
+  'light sea green',
+  'light sky blue',
+  'light slate gray',
+  'light slate grey',
+  'light steel blue',
+  'light yellow',
+  'lime green',
+  'medium aquamarine',
+  'medium blue',
+  'medium orchid',
+  'medium purple',
+  'medium sea green',
+  'medium slate blue',
+  'medium spring green',
+  'medium turquoise',
+  'medium violet red',
+  'midnight blue',
+  'mint cream',
+  'misty rose',
+  'navajo white',
+  'old lace',
+  'olive drab',
+  'orange red',
+  'pale goldenrod',
+  'pale green',
+  'pale turquoise',
+  'pale violet red',
+  'papaya whip',
+  'peach puff',
+  'powder blue',
+  'rebecca purple',
+  'rosy brown',
+  'royal blue',
+  'saddle brown',
+  'sandy brown',
+  'sea green',
+  'sky blue',
+  'slate blue',
+  'slate gray',
+  'slate grey',
+  'spring green',
+  'steel blue',
+  'white smoke',
+  'yellow green',
+];
+
+const capitalize = (text: string) =>
+  text.charAt(0).toUpperCase() + text.slice(1);
+
+const DISPLAY_NAMES = new Map(
+  MULTI_WORD_NAMES.map((words) => [
+    words.replaceAll(' ', ''),
+    capitalize(words),
+  ])
+);
+
+/** A name for people to read: "mediumvioletred" becomes "Medium violet red". */
+export function cssDisplayName(name: string): string {
+  return DISPLAY_NAMES.get(name) ?? capitalize(name);
+}
+
 /** The color for a CSS name like "rebeccapurple" (any capitals), or undefined. */
 export function cssNameToHex(name: string): string | undefined {
   const key = name.trim().toLowerCase();
