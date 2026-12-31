@@ -28,6 +28,8 @@ import { usePaletteEditor } from './hooks/usePaletteEditor';
 import { usePaletteActions } from './hooks/usePaletteActions';
 import { tabOf } from './lib/route';
 import { SharedPalettePage } from './pages/SharedPalettePage';
+import { ExportDialog } from './components/ExportDialog';
+import type { ExportSource } from './lib/codeExport';
 
 /** Keeps only valid colors from storage  */
 const parseColorList = (raw: unknown): Color[] | null =>
@@ -42,6 +44,9 @@ function App() {
   const library = usePalettes();
   const editor = usePaletteEditor();
   const actions = usePaletteActions(editor, library);
+
+  // What the "Export code" window is showing. null means it is closed.
+  const [exportSource, setExportSource] = useState<ExportSource | null>(null);
 
   const [history, setHistory] = useLocalStorage<Color[]>(
     HISTORY_KEY,
@@ -137,6 +142,14 @@ function App() {
                   onChange={choose}
                   onCommit={commitNow}
                   onSave={saveFavorite}
+                  onExport={() =>
+                    setExportSource({
+                      kind: 'color',
+                      title: current.hex.toUpperCase(),
+                      defaultName: 'brand',
+                      colors: [current],
+                    })
+                  }
                 />
               </div>
 
@@ -174,6 +187,14 @@ function App() {
                   downloadCsv(favorites);
                   toast('Downloaded favorites.csv', 'success');
                 }}
+                onExportCode={() =>
+                  setExportSource({
+                    kind: 'favorites',
+                    title: `Favorites · ${favorites.length} colors`,
+                    defaultName: 'favorite',
+                    colors: favorites,
+                  })
+                }
               />
             </>
           ) : route === 'palettes' ? (
@@ -182,6 +203,7 @@ function App() {
               actions={actions}
               currentColor={current}
               palettes={library.palettes}
+              onExport={setExportSource}
             />
           ) : (
             <SharedPalettePage actions={actions} palettes={library.palettes} />
@@ -190,6 +212,10 @@ function App() {
 
         <Footer />
       </div>
+      <ExportDialog
+        source={exportSource}
+        onClose={() => setExportSource(null)}
+      />
     </div>
   );
 }

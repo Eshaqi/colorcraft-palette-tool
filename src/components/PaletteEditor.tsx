@@ -2,6 +2,7 @@ import { useState } from 'react';
 import {
   ArrowLeft,
   ArrowRight,
+  Code,
   Copy,
   Link2,
   Lock,
@@ -35,6 +36,7 @@ interface Props {
   onSaveAsNew: () => void;
   onStartNew: () => void;
   onShare: () => void;
+  onExportCode: () => void;
 }
 
 const iconButton =
@@ -52,6 +54,7 @@ export function PaletteEditor({
   onSaveAsNew,
   onStartNew,
   onShare,
+  onExportCode,
 }: Props) {
   const toast = useToast();
   const { copy } = useClipboard();
@@ -132,6 +135,13 @@ export function PaletteEditor({
           </button>
           <button onClick={onShare} className="toolbarButton">
             <Link2 size={18} /> Copy link
+          </button>
+          <button
+            onClick={onExportCode}
+            aria-label="Export palette as code"
+            className={toolbarButton}
+          >
+            <Code size={18} /> Code
           </button>
         </div>
       </div>

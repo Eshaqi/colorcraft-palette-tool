@@ -2,6 +2,7 @@ import type { Color } from '../types/color';
 import type { Palette } from '../types/palette';
 import type { PaletteEditorState } from '../hooks/usePaletteEditor';
 import type { PaletteActions } from '../hooks/usePaletteActions';
+import type { ExportSource } from '../lib/codeExport';
 import { PaletteEditor } from '../components/PaletteEditor';
 import { SavedPaletteCard } from '../components/SavedPaletteCard';
 
@@ -10,6 +11,7 @@ interface Props {
   actions: PaletteActions;
   currentColor: Color;
   palettes: Palette[];
+  onExport: (source: ExportSource) => void;
 }
 
 export function PalettesPage({
@@ -17,6 +19,7 @@ export function PalettesPage({
   actions,
   currentColor,
   palettes,
+  onExport,
 }: Props) {
   return (
     <section aria-labelledby="palettes-title" className="mt-2">
@@ -37,6 +40,14 @@ export function PalettesPage({
         onSaveAsNew={actions.saveAsNew}
         onStartNew={editor.startNew}
         onShare={() => actions.share(editor.name, editor.colors)}
+        onExportCode={() =>
+          onExport({
+            kind: 'palette',
+            title: `${editor.name.trim() || 'Editor palette'} · ${editor.colors.length} colors`,
+            defaultName: editor.name.trim() || 'palette',
+            colors: editor.colors,
+          })
+        }
       />
 
       <section className="mt-11" aria-labelledby="saved-title">

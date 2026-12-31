@@ -57,6 +57,25 @@ for (const width of [320, 390, 1024]) {
       await expectNoSideScroll(page);
     });
 
+    test('the export window fits the screen', async ({ page }) => {
+      await page.goto('./#/palettes');
+      await page.getByLabel('Palette name').fill(longName);
+      await page
+        .getByRole('button', { name: 'Export palette as code' })
+        .click();
+      await expect(
+        page.getByRole('dialog', { name: 'Export code' })
+      ).toBeVisible();
+      await expectNoSideScroll(page);
+
+      // The window itself must stay inside the screen too.
+      const box = await page
+        .getByRole('dialog', { name: 'Export code' })
+        .boundingBox();
+      expect(box!.x).toBeGreaterThanOrEqual(0);
+      expect(box!.x + box!.width).toBeLessThanOrEqual(width);
+    });
+
     test('a shared palette fits the screen', async ({ page }) => {
       await page.goto(
         './#/p/5b3df5-14b8a6-f2b51d-e5484d-0ea5e9-8e4ec6-30a46c-f76b15' +

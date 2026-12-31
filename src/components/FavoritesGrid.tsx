@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Download, X } from 'lucide-react';
+import { Code, Download, X } from 'lucide-react';
 import type { Color } from '../types/color';
 import type { Palette } from '../types/palette';
 import { formatHex, formatRgb } from '../lib/color';
@@ -14,6 +14,7 @@ interface Props {
   onExportCsv: () => void;
   palettes: Palette[];
   onAddToPalette: (color: Color, target: string) => void;
+  onExportCode: () => void;
 }
 
 export function FavoritesGrid({
@@ -25,6 +26,7 @@ export function FavoritesGrid({
   onExportCsv,
   palettes,
   onAddToPalette,
+  onExportCode,
 }: Props) {
   // Two-step "Remove all" so a stray click can't wipe everything.
   const [confirming, setConfirming] = useState(false);
@@ -52,7 +54,7 @@ export function FavoritesGrid({
             </em>
           )}
         </h3>
-        <div className="flex items-center gap-2.5">
+        <div className="flex flex-wrap items-center gap-2.5">
           <div className="flex overflow-hidden rounded-xl border border-line bg-surface">
             <button
               className={exportBtn}
@@ -69,6 +71,14 @@ export function FavoritesGrid({
               aria-label="Download favorites as CSV"
             >
               <Download size={18} /> CSV
+            </button>
+            <button
+              className={`${exportBtn} border-l border-line`}
+              onClick={onExportCode}
+              disabled={empty}
+              aria-label="Export favorites as code"
+            >
+              <Code size={18} /> Code
             </button>
           </div>
           <button

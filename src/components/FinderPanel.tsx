@@ -10,7 +10,15 @@ import {
 import { useEffect, useRef, useState } from 'react';
 import { useClipboard } from '../hooks/useClipboard';
 import { useDebounce } from '../hooks/useDebounce';
-import { Check, ChevronDown, Copy, Heart, Pipette, Search } from 'lucide-react';
+import {
+  Check,
+  ChevronDown,
+  Copy,
+  Heart,
+  Pipette,
+  Search,
+  Code,
+} from 'lucide-react';
 import { formatCmyk, formatHsb, formatOklch } from '../lib/colorFormats';
 import { cssColorName } from '../lib/cssColors';
 
@@ -53,6 +61,7 @@ interface Props {
   /** Called on Enter: add the current color to Recent right away. */
   onCommit: () => void;
   onSave: () => void;
+  onExport: () => void;
 }
 
 export function FinderPanel({
@@ -61,6 +70,7 @@ export function FinderPanel({
   onChange,
   onCommit,
   onSave,
+  onExport,
 }: Props) {
   const toast = useToast();
   const { copy, copiedId } = useClipboard();
@@ -247,13 +257,23 @@ export function FinderPanel({
         })}
       </div>
 
-      <button
-        onClick={onSave}
-        className="flex h-13 items-center justify-center gap-2.5 rounded-[14px] bg-cur text-base font-semibold text-cur-ink transition-[filter] hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cur"
-      >
-        <Heart size={18} fill={isFavorite ? 'currentColor' : 'none'} />
-        {isFavorite ? 'Saved in favorites' : 'Save to favorites'}
-      </button>
+      <div className="flex gap-2.5">
+        <button
+          onClick={onSave}
+          className="flex h-13 flex-1 items-center justify-center gap-2.5 rounded-[14px] bg-cur text-base font-semibold text-cur-ink transition-[filter] hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cur"
+        >
+          <Heart size={18} fill={isFavorite ? 'currentColor' : 'none'} />
+          {isFavorite ? 'Saved in favorites' : 'Save to favorites'}
+        </button>
+        <button
+          onClick={onExport}
+          aria-label="Export color as code"
+          title="Export as code"
+          className="grid h-13 w-13 flex-none place-items-center rounded-[14px] border border-line bg-surface text-ink transition-colors hover:bg-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cur"
+        >
+          <Code size={20} />
+        </button>
+      </div>
     </div>
   );
 }
