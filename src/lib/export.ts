@@ -1,6 +1,6 @@
 import type { Color } from '../types/color';
 
-function download(filename: string, content: string, mime: string) {
+export function download(filename: string, content: string, mime: string) {
   const url = URL.createObjectURL(new Blob([content], { type: mime }));
   const a = document.createElement('a');
   a.href = url;
